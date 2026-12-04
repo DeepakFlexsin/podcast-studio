@@ -1,26 +1,167 @@
 @import "tailwindcss";
 
+/* Class-based dark mode (next-themes toggles `.dark` on <html>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─────────────────────────────────────────────────────────────
+   Design tokens
+   Accent: "On-Air" signal orange. Light mode uses a deeper shade
+   so accent text keeps WCAG AA contrast on white.
+   ───────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f7f5f2;
+  --bg-elevated: #ffffff;
+  --fg: #111014;
+  --fg-muted: #57545e;
+  --border: #e3dfd8;
+  --accent: #d63a12;
+  --accent-fg: #ffffff;
+  --accent-soft: #fde6dd;
+  --ring: #d63a12;
+}
+
+.dark {
+  --bg: #0a0a0c;
+  --bg-elevated: #141317;
+  --fg: #f4f2ee;
+  --fg-muted: #a19ea8;
+  --border: #26242b;
+  --accent: #ff5a36;
+  --accent-fg: #0a0a0c;
+  --accent-soft: #2a1510;
+  --ring: #ff7a5c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-ring: var(--ring);
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.75rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  html:not(.dark) {
+    color-scheme: light;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled), [role="button"], summary, label[for] {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Lenis smooth scroll recommended styles */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* Hide the native cursor only when our custom cursor is active (desktop, motion allowed). */
+html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
+
+/* Subtle film-grain texture used on hero / bento cards. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Equalizer bars for the non-3D hero fallback (transform only, GPU-friendly). */
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+/* Infinite marquee (testimonials). Duplicated track slides by -50%. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/*
+ * GSAP hero intro: elements start hidden ONLY when JS is running
+ * (the `js` class is set by an inline script in <head>), so content
+ * stays readable without JavaScript and for crawlers.
+ */
+html.js [data-hero-intro] { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-hero-intro] { visibility: visible; }
+}
+
+@keyframes drift-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes drift-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+
+/* Fallback orb for particle heroes when WebGL is unavailable. */
+@keyframes orb-breathe {
+  0%, 100% { transform: scale(0.94); opacity: 0.6; }
+  50% { transform: scale(1.04); opacity: 0.85; }
+}
+
+@keyframes caption-in {
+  from { opacity: 0; transform: translate(24px, -50%); filter: blur(6px); }
+  to { opacity: 1; transform: translate(0, -50%); filter: blur(0); }
+}
+
+/* First-visit intro curtain: only rendered when the head script adds `.intro`. */
+.intro-overlay { display: none; }
+html.intro .intro-overlay { display: block; }
+html.intro { overflow: hidden; }
+
+/* Slide counter digit roll (services deck). */
+@keyframes roll-in {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }

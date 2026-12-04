@@ -1,0 +1,161 @@
+// Database schema.
+// Local dev uses SQLite (zero setup). For production, switch `provider` to
+// "postgresql" and the adapter in src/lib/db.ts — see README "Deploying".
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A famous person / creator you represent for brand work.
+model Talent {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  category    String   // e.g. Actor, Influencer, Athlete, Musician, Comedian
+  headline    String   // one-line description shown on cards
+  bio         String
+  imageUrl    String?
+  coverUrl    String?
+  location    String?
+  languages   String?  // comma-separated
+  reach       Int      @default(0) // combined followers
+  /// Newline-separated list, e.g. "Brand promotion\nEvent appearance"
+  offerings   String   @default("")
+  instagram   String?
+  youtube     String?
+  x           String?
+  website     String?
+  startingPrice Int?   // INR. Null = "On request"
+  accent      String   @default("#ff5a36")
+  /// Must be true before a profile can be published (talent agreed to be listed).
+  consent     Boolean  @default(false)
+  consentNote String?
+  featured    Boolean  @default(false)
+  published   Boolean  @default(false)
+  order       Int      @default(0)
+  enquiries   Enquiry[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// A service you sell (talent & brand, software development, content...).
+model Service {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  category     String   // "talent" | "software" | "content"
+  summary      String
+  description  String
+  /// Newline-separated
+  features     String   @default("")
+  /// Newline-separated, e.g. tech stack
+  tags         String   @default("")
+  icon         String   @default("sparkles")
+  startingPrice Int?
+  priceNote    String?  // e.g. "per project", "per month"
+  featured     Boolean  @default(false)
+  published    Boolean  @default(true)
+  order        Int      @default(0)
+  enquiries    Enquiry[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// Portfolio / case study.
+model Work {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  client      String
+  category    String   // "software" | "talent" | "content"
+  year        Int
+  summary     String
+  problem     String   @default("")
+  solution    String   @default("")
+  result      String   @default("")
+  coverUrl    String?
+  /// Newline-separated image URLs
+  gallery     String   @default("")
+  /// Newline-separated
+  tags        String   @default("")
+  /// Newline-separated "value|label", e.g. "3x|Conversion rate"
+  metrics     String   @default("")
+  liveUrl     String?
+  accent      String   @default("#ff5a36")
+  featured    Boolean  @default(false)
+  published   Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Booking request / lead from any public form.
+model Enquiry {
+  id        String   @id @default(cuid())
+  type      String   // "talent" | "service" | "general"
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  budget    String?
+  eventDate String?
+  message   String
+  status    String   @default("new") // new | contacted | won | lost
+  adminNote String?
+  talent    Talent?  @relation(fields: [talentId], references: [id], onDelete: SetNull)
+  talentId  String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  serviceId String?
+  createdAt DateTime @default(now())
+}
+
+/// Video editing portfolio item (reels, YouTube edits, ads, podcast clips, motion graphics).
+model Video {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  client      String   @default("")
+  category    String   // reels | youtube | ads | podcast | motion
+  format      String   @default("vertical") // vertical (9:16) | horizontal (16:9) | square
+  /// Uploaded file (/media/...) or direct .mp4/.webm URL
+  videoUrl    String?
+  /// YouTube / Vimeo link, used when there's no direct file
+  embedUrl    String?
+  posterUrl   String?
+  /// Optional raw footage for the before/after comparison
+  beforeUrl   String?
+  description String   @default("")
+  /// Newline-separated, e.g. Premiere Pro
+  tools       String   @default("")
+  duration    String?
+  views       Int      @default(0)
+  accent      String   @default("#ff5a36")
+  featured    Boolean  @default(false)
+  published   Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Business details shown across the website. A single row (id = 1), edited in /admin/settings.
+model Setting {
+  id        Int      @id @default(1)
+  name      String   @default("Bondiva")
+  tagline   String   @default("")
+  city      String   @default("")
+  email     String   @default("")
+  phone     String   @default("")
+  whatsapp  String   @default("") // digits with country code, e.g. 919876543210
+  address   String   @default("")
+  instagram String   @default("")
+  youtube   String   @default("")
+  linkedin  String   @default("")
+  x         String   @default("")
+  facebook  String   @default("")
+  updatedAt DateTime @updatedAt
+}
