@@ -20,16 +20,6 @@ export function TwoPillars({ talent, editing, software }: { talent: ServiceCardD
       items: talent,
     },
     {
-      key: "editing",
-      Icon: Clapperboard,
-      eyebrow: "Video editing",
-      title: "Make them stop scrolling.",
-      body: "Reels, YouTube videos, ads and podcast clips — edited for maximum retention and delivered fast. Raw footage in, polished content out.",
-      href: "/editing",
-      cta: "Watch our edits",
-      items: editing,
-    },
-    {
       key: "software",
       Icon: Code2,
       eyebrow: "Software development",
@@ -38,6 +28,16 @@ export function TwoPillars({ talent, editing, software }: { talent: ServiceCardD
       href: "/services#software",
       cta: "See software services",
       items: software,
+    },
+    {
+      key: "editing",
+      Icon: Clapperboard,
+      eyebrow: "Video editing",
+      title: "Make them stop scrolling.",
+      body: "Reels, YouTube videos, ads and podcast clips — edited for maximum retention and delivered fast. Raw footage in, polished content out.",
+      href: "/editing",
+      cta: "Watch our edits",
+      items: editing,
     },
   ];
 

@@ -34,7 +34,6 @@ export default async function HomePage() {
     <>
       <Hero />
       <Stats />
-      <TwoPillars talent={pick("talent")} editing={pick("content")} software={pick("software")} />
       <FeaturedTalent
         talent={featuredTalent.map(({ slug, name, category, headline, imageUrl, reach, accent }) => ({
           slug,
@@ -46,7 +45,7 @@ export default async function HomePage() {
           accent,
         }))}
       />
-      <EditingReels videos={featuredReels} />
+      <TwoPillars talent={pick("talent")} software={pick("software")} editing={pick("content")} />
       <FeaturedWork
         works={featuredWork.map((w) => ({
           slug: w.slug,
@@ -60,6 +59,7 @@ export default async function HomePage() {
           metrics: toMetrics(w.metrics),
         }))}
       />
+      <EditingReels videos={featuredReels} />
       <ProcessTimeline />
       <Testimonials />
       <FaqSection />

@@ -83,7 +83,7 @@ export function Hero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
           </span>
-          Talent, editing & software studio{city && ` · ${city}`}
+          Talent & creator studio{city && ` · ${city}`}
         </p>
 
         <h1
@@ -92,11 +92,11 @@ export function Hero() {
           data-hero-title
           className="max-w-5xl text-[clamp(2.75rem,8vw,7.5rem)] font-semibold leading-[0.92]"
         >
-          Celebrity promos. Viral video edits. <span className="text-accent">Software that scales.</span>
+          Creators & celebrities for your brand. <span className="text-accent">Software & edits that scale.</span>
         </h1>
 
         <p data-hero-intro data-hero-fade className="mt-8 max-w-2xl text-lg leading-relaxed text-fg-muted sm:text-xl">
-          Book a celebrity for your next campaign. Get your videos edited for reels, YouTube and ads. Build the app or website your customers actually use. One team handles all three.
+          We connect brands with the right creators, influencers and celebrities for campaigns, launches and events. We also build the software and edit the videos that make those campaigns land.
         </p>
 
         <div data-hero-intro data-hero-fade className="mt-10 flex flex-wrap items-center gap-3">
@@ -107,13 +107,13 @@ export function Hero() {
             </ButtonLink>
           </Magnetic>
           <Magnetic>
-            <ButtonLink href="/editing" size="lg" variant="secondary">
-              Watch our edits
+            <ButtonLink href="/services#software" size="lg" variant="secondary">
+              Build software
             </ButtonLink>
           </Magnetic>
           <Magnetic>
-            <ButtonLink href="/services#software" size="lg" variant="secondary">
-              Build software
+            <ButtonLink href="/editing" size="lg" variant="secondary">
+              Watch our edits
             </ButtonLink>
           </Magnetic>
           <a
@@ -133,7 +133,7 @@ export function Hero() {
           className="mt-16 flex flex-wrap gap-x-8 gap-y-3 text-sm text-fg-muted"
           aria-label="Highlights"
         >
-          {["Consent-first talent roster", "Reels & YouTube editing", "Senior engineers only", "Launch in weeks, not months"].map((t) => (
+          {["Consent-first talent roster", "Celebrities, athletes & creators", "Senior engineers only", "Reels & YouTube editing"].map((t) => (
             <li key={t} className="flex items-center gap-2">
               <span aria-hidden className="h-1 w-1 rounded-full bg-accent" />
               {t}
