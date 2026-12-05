@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default async function WorkPage() {
   const works = await getPublishedWork();
-  const featured = works.filter((w) => w.featured).slice(0, 4);
+  const featured = works.filter((w) => w.featured);
   const card = ({ slug, title, client, category, year, summary, coverUrl, accent }: (typeof works)[number]) => ({
     slug,
     title,
@@ -31,7 +31,7 @@ export default async function WorkPage() {
     coverUrl,
     accent,
   });
-  const ring = [...works.filter((w) => w.featured), ...works.filter((w) => !w.featured)].slice(0, 6);
+  const ring = [...works.filter((w) => w.featured), ...works.filter((w) => !w.featured)];
   const maskCover = (featured[0] ?? works[0]) || null;
   const years = works.map((w) => w.year);
   const clients = new Set(works.map((w) => w.client)).size;

@@ -14,7 +14,7 @@ export function TwoPillars({ talent, editing, software }: { talent: ServiceCardD
       Icon: Star,
       eyebrow: "Talent & brand",
       title: "Put a famous face on it.",
-      body: "Celebrities, athletes, musicians and creators for promotions, launches, events and long-term ambassador deals.",
+      body: "Celebrities, athletes, musicians and creators for your brand campaigns, product launches, events and ambassador deals. We handle the contract, shoot and delivery.",
       href: "/talent",
       cta: "Browse talent",
       items: talent,
@@ -24,7 +24,7 @@ export function TwoPillars({ talent, editing, software }: { talent: ServiceCardD
       Icon: Clapperboard,
       eyebrow: "Video editing",
       title: "Make them stop scrolling.",
-      body: "Reels, YouTube, ads and podcast clips, cut for retention and delivered fast.",
+      body: "Reels, YouTube videos, ads and podcast clips — edited for maximum retention and delivered fast. Raw footage in, polished content out.",
       href: "/editing",
       cta: "Watch our edits",
       items: editing,
@@ -34,7 +34,7 @@ export function TwoPillars({ talent, editing, software }: { talent: ServiceCardD
       Icon: Code2,
       eyebrow: "Software development",
       title: "Build it to scale.",
-      body: "Web apps, mobile apps, e-commerce and AI, designed beautifully and engineered to last.",
+      body: "Websites, web apps, mobile apps and e-commerce stores — designed beautifully and built to last. Fixed quote, clear timeline, no surprises.",
       href: "/services#software",
       cta: "See software services",
       items: software,
@@ -47,8 +47,8 @@ export function TwoPillars({ talent, editing, software }: { talent: ServiceCardD
         <Reveal>
           <SectionHeading
             eyebrow="What we do"
-            title={<span id="pillars-title">Three crafts. One team that does them all properly.</span>}
-            lede="Most brands juggle a talent agency, an editing team and a dev shop. With us, it's the same table."
+            title={<span id="pillars-title">Three things we do — and do well.</span>}
+            lede="Book a celebrity. Get your videos edited. Build your app or website. All from one team, so nothing falls through the cracks."
           />
         </Reveal>
 

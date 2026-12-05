@@ -226,14 +226,14 @@ function Slide({ s, i, n }: { s: DeckService; i: number; n: number }) {
               Service {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
             </span>
           </div>
-          <h3 className="mt-8 text-[clamp(2.25rem,3.6vw,3.75rem)] font-semibold leading-[0.98]">
+          <h3 className="mt-8 text-[clamp(1.6rem,2.8vw,2.8rem)] font-semibold leading-[1.05] line-clamp-2">
             <Link href={`/services/${s.slug}`} className="hover:text-accent">
               {s.title}
             </Link>
           </h3>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-fg-muted">{s.summary}</p>
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-fg-muted line-clamp-3">{s.summary}</p>
 
-          <div className="mt-auto flex flex-wrap items-center gap-6 pt-8">
+          <div className="mt-auto flex flex-wrap items-center gap-4 pt-6">
             <Link
               href={`/services/${s.slug}`}
               className="group/cta inline-flex h-14 items-center gap-3 rounded-full bg-fg pl-7 pr-2 font-medium text-bg transition-transform duration-300 active:scale-[0.97]"
@@ -257,25 +257,25 @@ function Slide({ s, i, n }: { s: DeckService; i: number; n: number }) {
           </div>
         </div>
 
-        <div className="col-span-2 flex flex-col justify-center">
+        <div className="col-span-2 flex flex-col justify-center overflow-hidden">
           {s.features.length > 0 && (
-            <ul className="space-y-3">
-              {s.features.slice(0, 5).map((f, k) => (
+            <ul className="space-y-2">
+              {s.features.slice(0, 4).map((f, k) => (
                 <li
                   key={f}
-                  className="flex items-start gap-3 rounded-2xl border border-border bg-bg/60 p-3.5 text-sm backdrop-blur transition-[transform,border-color] duration-500 ease-[var(--ease-out-expo)] group-hover:border-accent/30"
+                  className="flex items-start gap-2.5 rounded-xl border border-border bg-bg/60 p-2.5 text-sm backdrop-blur transition-[transform,border-color] duration-500 ease-[var(--ease-out-expo)] group-hover:border-accent/30"
                   style={{ transitionDelay: `${k * 40}ms` }}
                 >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
-                    <Check className="h-3 w-3" aria-hidden />
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+                    <Check className="h-2.5 w-2.5" aria-hidden />
                   </span>
-                  {f}
+                  <span className="line-clamp-1">{f}</span>
                 </li>
               ))}
             </ul>
           )}
           {s.tags.length > 0 && (
-            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tags">
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tags">
               {s.tags.slice(0, 6).map((t) => (
                 <li key={t} className="rounded-full border border-border px-3 py-1 text-xs text-fg-muted">
                   {t}

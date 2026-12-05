@@ -14,6 +14,7 @@ import { Magnetic } from "@/components/motion/magnetic";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { lockScroll } from "@/components/providers/smooth-scroll";
+import { CyclingLabel } from "./cycling-label";
 
 /** Desktop links. Reads the URL, so it's rendered inside <Suspense> (see Navbar). */
 function DesktopLinks() {
@@ -43,7 +44,7 @@ function LinkList({ activePath }: { activePath?: string }) {
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}
-              {item.label}
+              {item.href === "/talent" ? <CyclingLabel /> : item.label}
             </Link>
           </li>
         );
@@ -147,7 +148,9 @@ export function Navbar() {
                       className="group flex items-baseline gap-3 py-4 font-display text-[clamp(1.6rem,7vw,2.25rem)] font-semibold active:text-accent"
                     >
                       <span className="font-mono text-xs text-accent">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="transition-transform duration-300 group-hover:translate-x-1">{item.label}</span>
+                      <span className="transition-transform duration-300 group-hover:translate-x-1">
+                        {item.href === "/talent" ? <CyclingLabel /> : item.label}
+                      </span>
                     </Link>
                   </motion.div>
                 </li>

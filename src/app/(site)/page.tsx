@@ -28,7 +28,7 @@ export default async function HomePage() {
 
   const pick = (cat: string) => services.filter((s) => s.category === cat).sort((a, b) => Number(b.featured) - Number(a.featured));
   const featuredTalent = (talent.some((t) => t.featured) ? talent.filter((t) => t.featured) : talent).slice(0, 8);
-  const featuredWork = (works.some((w) => w.featured) ? works.filter((w) => w.featured) : works).slice(0, 3);
+  const featuredWork = (works.some((w) => w.featured) ? works.filter((w) => w.featured) : works).slice(0, 6);
 
   return (
     <>

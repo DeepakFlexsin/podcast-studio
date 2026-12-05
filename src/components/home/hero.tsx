@@ -12,6 +12,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Magnetic } from "@/components/motion/magnetic";
 import { HeroVisual } from "@/components/three/hero-visual";
 import { introDelay } from "@/lib/intro";
+import { CyclingLabel } from "@/components/layout/cycling-label";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
@@ -91,19 +92,23 @@ export function Hero() {
           data-hero-title
           className="max-w-5xl text-[clamp(2.75rem,8vw,7.5rem)] font-semibold leading-[0.92]"
         >
-          Famous faces for your brand. <span className="text-accent">Software that scales.</span>
+          Celebrity promos. Viral video edits. <span className="text-accent">Software that scales.</span>
         </h1>
 
         <p data-hero-intro data-hero-fade className="mt-8 max-w-2xl text-lg leading-relaxed text-fg-muted sm:text-xl">
-          We put celebrities, athletes and creators in front of your brand, and we build the web and mobile products
-          your customers use every day. One team, two superpowers.
+          Book a celebrity for your next campaign. Get your videos edited for reels, YouTube and ads. Build the app or website your customers actually use. One team handles all three.
         </p>
 
         <div data-hero-intro data-hero-fade className="mt-10 flex flex-wrap items-center gap-3">
           <Magnetic>
             <ButtonLink href="/talent" size="lg">
-              Book talent
+              Work with <CyclingLabel />
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+            </ButtonLink>
+          </Magnetic>
+          <Magnetic>
+            <ButtonLink href="/editing" size="lg" variant="secondary">
+              Watch our edits
             </ButtonLink>
           </Magnetic>
           <Magnetic>
@@ -112,7 +117,7 @@ export function Hero() {
             </ButtonLink>
           </Magnetic>
           <a
-            href="#work"
+            href="/work"
             className="ml-1 inline-flex items-center gap-3 rounded-full py-2 pr-3 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
           >
             <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border">
@@ -128,7 +133,7 @@ export function Hero() {
           className="mt-16 flex flex-wrap gap-x-8 gap-y-3 text-sm text-fg-muted"
           aria-label="Highlights"
         >
-          {["Consent-first talent roster", "Rates & contracts handled", "Senior engineers only", "Launch in weeks, not months"].map((t) => (
+          {["Consent-first talent roster", "Reels & YouTube editing", "Senior engineers only", "Launch in weeks, not months"].map((t) => (
             <li key={t} className="flex items-center gap-2">
               <span aria-hidden className="h-1 w-1 rounded-full bg-accent" />
               {t}

@@ -73,8 +73,8 @@ export function StackedShowcase({ works }: { works: Featured[] }) {
                   <p className="text-sm font-medium" style={{ color: w.accent }}>
                     {w.client}
                   </p>
-                  <h3 className="mt-3 text-[clamp(2rem,4.5vw,4rem)] font-semibold leading-[0.98]">{w.title}</h3>
-                  <p className="mt-5 max-w-md text-lg text-fg-muted">{w.summary}</p>
+                  <h3 className="mt-3 text-[clamp(1.4rem,3vw,2.6rem)] font-semibold leading-[1.05] line-clamp-2">{w.title}</h3>
+                  <p className="mt-4 max-w-md text-base text-fg-muted line-clamp-3">{w.summary}</p>
                 </div>
                 <div className="flex flex-wrap items-end justify-between gap-6">
                   <dl className="flex gap-8">
