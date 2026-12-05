@@ -9,23 +9,51 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bric
 const body = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { name, tagline } = await getSettings();
+  const { name, tagline, email, phone, city } = await getSettings();
+  const description = tagline || siteConfig.description;
   return {
     metadataBase: new URL(siteConfig.url),
     title: {
-      default: `${name} | Celebrity Brand Promotions, Video Editing & Software Development`,
+      default: `${name} | Celebrity Brand Promotions, Video Editing & Software`,
       template: `%s | ${name}`,
     },
-    description: tagline || siteConfig.description,
+    description,
     applicationName: name,
+    keywords: [
+      "celebrity brand promotions",
+      "influencer marketing India",
+      "book celebrities for events",
+      "video editing services",
+      "reels editing",
+      "YouTube video editing",
+      "custom web app development",
+      "mobile app development India",
+      "talent management agency",
+      name,
+    ],
+    authors: [{ name }],
+    creator: name,
+    publisher: name,
     openGraph: {
       type: "website",
       locale: siteConfig.locale,
       siteName: name,
       url: "/",
+      title: `${name} | Celebrity Brand Promotions, Video Editing & Software`,
+      description,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: name }],
     },
-    twitter: { card: "summary_large_image" },
+    twitter: {
+      card: "summary_large_image",
+      title: `${name} | Celebrity Brand Promotions, Video Editing & Software`,
+      description,
+      images: ["/opengraph-image"],
+    },
     alternates: { canonical: "/" },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+    verification: {
+      google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || undefined,
+    },
   };
 }
 
@@ -36,16 +64,29 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { name, email, phone, city, instagram, youtube, linkedin } = await getSettings();
+
+  const orgSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name,
+    url: siteConfig.url,
+    logo: `${siteConfig.url}/opengraph-image`,
+    ...(email && { email }),
+    ...(phone && { telephone: phone }),
+    ...(city && { address: { "@type": "PostalAddress", addressLocality: city, addressCountry: "IN" } }),
+    sameAs: [instagram, youtube, linkedin].filter(Boolean),
+  };
+
   return (
-    // suppressHydrationWarning: next-themes sets the theme class before hydration.
     <html lang="en-IN" className={`${display.variable} ${body.variable} dark antialiased`} suppressHydrationWarning>
       <head>
-        {/* Marks JS as available before first paint (so intro animations start hidden without a flash) and decides whether to play the once-per-session intro curtain. */}
         <script dangerouslySetInnerHTML={{
             __html:
               "(function(){var d=document.documentElement;d.classList.add('js');try{if(!sessionStorage.getItem('intro-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^\\/admin/.test(location.pathname)){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},6000)}}catch(e){}})()",
           }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }} />
       </head>
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>{children}</ThemeProvider>
