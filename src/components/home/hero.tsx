@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
@@ -116,7 +117,7 @@ export function Hero() {
               Watch our edits
             </ButtonLink>
           </Magnetic>
-          <a
+          <Link
             href="/work"
             className="ml-1 inline-flex items-center gap-3 rounded-full py-2 pr-3 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
           >
@@ -124,7 +125,7 @@ export function Hero() {
               <Play className="h-4 w-4 translate-x-[1px]" aria-hidden />
             </span>
             See our work
-          </a>
+          </Link>
         </div>
 
         <ul

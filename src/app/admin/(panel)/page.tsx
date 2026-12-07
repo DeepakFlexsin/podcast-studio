@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Briefcase, Clapperboard, Inbox, Sparkles, Star } from "lucide-react";
+import { ArrowUpRight, Briefcase, CalendarCheck, Clapperboard, Inbox, Sparkles, Star } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { PageHeader } from "./page-header";
@@ -9,7 +9,9 @@ export const metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const session = await requireAdmin();
-  const [newCount, enquiryCount, talentCount, serviceCount, workCount, videoCount, recent] = await Promise.all([
+  const [pendingBookings, bookingCount, newCount, enquiryCount, talentCount, serviceCount, workCount, videoCount, recent] = await Promise.all([
+    db.booking.count({ where: { status: "pending" } }),
+    db.booking.count(),
     db.enquiry.count({ where: { status: "new" } }),
     db.enquiry.count(),
     db.talent.count({ where: { published: true } }),
@@ -24,6 +26,7 @@ export default async function DashboardPage() {
   ]);
 
   const cards = [
+    { label: "Pending bookings", value: pendingBookings, sub: `${bookingCount} total`, href: "/admin/bookings?status=pending", Icon: CalendarCheck, hot: pendingBookings > 0 },
     { label: "New enquiries", value: newCount, sub: `${enquiryCount} total`, href: "/admin/enquiries?status=new", Icon: Inbox, hot: newCount > 0 },
     { label: "Live talent", value: talentCount, sub: "published profiles", href: "/admin/talent", Icon: Star },
     { label: "Live services", value: serviceCount, sub: "published", href: "/admin/services", Icon: Sparkles },
@@ -35,7 +38,7 @@ export default async function DashboardPage() {
     <>
       <PageHeader title="Welcome back" description={`Signed in as ${session.email}`} />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ label, value, sub, href, Icon, hot }) => (
           <Link
             key={label}

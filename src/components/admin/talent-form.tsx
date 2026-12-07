@@ -6,6 +6,8 @@ import { AdminForm, ColorField, Section, TextAreaField, TextField, ToggleField }
 import { ImageField } from "./image-field";
 import type { Talent } from "@/generated/prisma/client";
 
+const num = (n: number | null | undefined) => (n ? String(n) : "");
+
 export function TalentForm({ talent, footer }: { talent?: Talent; footer?: React.ReactNode }) {
   const t = talent;
   return (
@@ -29,7 +31,7 @@ export function TalentForm({ talent, footer }: { talent?: Talent; footer?: React
       <Section title="Details">
         <TextField name="location" label="Based in" defaultValue={t?.location ?? ""} />
         <TextField name="languages" label="Languages" defaultValue={t?.languages ?? ""} hint="Comma-separated" />
-        <TextField name="reach" label="Total followers" defaultValue={t?.reach ? String(t.reach) : ""} inputMode="numeric" hint="Across all platforms, e.g. 2500000" />
+        <TextField name="reach" label="Total followers" defaultValue={t?.reach ? String(t.reach) : ""} inputMode="numeric" hint="Across all platforms. Leave empty to add up the platform numbers below." />
         <TextField name="startingPrice" label="Starting price (₹)" defaultValue={t?.startingPrice ? String(t.startingPrice) : ""} inputMode="numeric" hint="Leave empty to show “On request”." />
         <TextAreaField
           name="offerings"
@@ -41,11 +43,23 @@ export function TalentForm({ talent, footer }: { talent?: Talent; footer?: React
         <ColorField name="accent" label="Accent colour" defaultValue={t?.accent} />
       </Section>
 
-      <Section title="Social links">
+      <Section title="Social channels" description="Links and audience size per platform. These power the roster list and its filters.">
         <TextField name="instagram" label="Instagram URL" defaultValue={t?.instagram ?? ""} type="url" />
+        <TextField name="instagramFollowers" label="Instagram followers" defaultValue={num(t?.instagramFollowers)} inputMode="numeric" />
         <TextField name="youtube" label="YouTube URL" defaultValue={t?.youtube ?? ""} type="url" />
+        <TextField name="youtubeSubscribers" label="YouTube subscribers" defaultValue={num(t?.youtubeSubscribers)} inputMode="numeric" />
+        <TextField name="facebook" label="Facebook URL" defaultValue={t?.facebook ?? ""} type="url" />
+        <TextField name="facebookFollowers" label="Facebook followers" defaultValue={num(t?.facebookFollowers)} inputMode="numeric" />
         <TextField name="x" label="X / Twitter URL" defaultValue={t?.x ?? ""} type="url" />
+        <TextField name="xFollowers" label="X followers" defaultValue={num(t?.xFollowers)} inputMode="numeric" />
         <TextField name="website" label="Website" defaultValue={t?.website ?? ""} type="url" />
+      </Section>
+
+      <Section title="Performance" description="What brands look at before booking.">
+        <TextField name="engagementRate" label="Engagement rate (%)" defaultValue={t?.engagementRate != null ? String(t.engagementRate) : ""} inputMode="decimal" hint="e.g. 4.2" />
+        <TextField name="avgViews" label="Average views per post" defaultValue={num(t?.avgViews)} inputMode="numeric" />
+        <TextField name="videoUrl" label="Latest / live video" defaultValue={t?.videoUrl ?? ""} type="url" hint="YouTube or Vimeo link. YouTube /live/ links get a LIVE badge." />
+        <TextField name="audience" label="Audience snapshot" defaultValue={t?.audience ?? ""} hint="e.g. 68% aged 18-34 · Top city: Mumbai" />
       </Section>
 
       <Section title="Consent & visibility" description="A profile can only go live once the talent (or their manager) has agreed to be listed.">

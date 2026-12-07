@@ -9,7 +9,7 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bric
 const body = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { name, tagline, email, phone, city } = await getSettings();
+  const { name, tagline } = await getSettings();
   const description = tagline || siteConfig.description;
   return {
     metadataBase: new URL(siteConfig.url),

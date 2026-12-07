@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
+import { Mail, MailCheck, MailX, Phone } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { updateEnquiry } from "@/app/actions/admin";
@@ -99,6 +99,21 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
               </div>
 
               <p className="mt-4 whitespace-pre-line rounded-2xl bg-bg p-4 leading-relaxed">{e.message}</p>
+              {e.notifiedAt ? (
+                <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-emerald-500">
+                  <MailCheck className="h-3.5 w-3.5" aria-hidden /> Emailed to the team
+                </p>
+              ) : e.notifyError ? (
+                <p className="mt-3 flex items-start gap-1.5 text-xs text-red-500">
+                  <MailX className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>
+                    Email not sent: {e.notifyError}{" "}
+                    <Link href="/admin/settings" className="underline">
+                      Check email settings
+                    </Link>
+                  </span>
+                </p>
+              ) : null}
               {(e.budget || e.eventDate) && (
                 <p className="mt-3 flex flex-wrap gap-x-6 text-sm text-fg-muted">
                   {e.budget && <span>Budget: {e.budget}</span>}

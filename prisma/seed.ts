@@ -437,10 +437,74 @@ const works = [
   },
 ];
 
+// Per-platform demo stats for the roster list (fictional, like the profiles).
+type Social = {
+  ig?: number; yt?: number; fb?: number; x?: number;
+  er: number; views: number; video?: string; audience: string;
+};
+const social: Record<string, Social> = {
+  "riya-kapoor-demo": { ig: 3_200_000, yt: 900_000, fb: 700_000, er: 5.1, views: 420_000, audience: "71% aged 18-34 · Top city: Mumbai" },
+  "arjun-mehra-demo": { ig: 1_100_000, yt: 850_000, fb: 150_000, er: 6.4, views: 310_000, audience: "64% male · Top city: Delhi" },
+  "zoya-sheikh-demo": { ig: 980_000, yt: 180_000, x: 90_000, er: 7.8, views: 260_000, audience: "78% aged 18-30 · Top city: Bengaluru" },
+  "kabir-rao-demo": { ig: 1_400_000, yt: 1_600_000, fb: 300_000, er: 4.3, views: 890_000, audience: "Pan-India · 58% aged 18-34" },
+  "neha-joshi-demo": { ig: 1_050_000, yt: 720_000, fb: 130_000, er: 8.6, views: 540_000, audience: "52% female · Top city: Pune" },
+  "vikram-sinha-demo": { ig: 120_000, yt: 260_000, x: 270_000, er: 3.2, views: 85_000, audience: "Founders & working professionals" },
+  "priya-nair-demo": { ig: 2_300_000, yt: 600_000, fb: 200_000, er: 6.9, views: 610_000, audience: "74% female · Top city: Kochi" },
+  "rohan-verma-demo": { ig: 2_900_000, yt: 1_500_000, fb: 800_000, er: 5.7, views: 1_200_000, audience: "Pan-India · 69% male" },
+};
+
+const faqs = [
+  {
+    q: "How does booking a celebrity work?",
+    a: "Send us your brief: product, goal, budget and dates. We shortlist suitable talent, confirm availability and rates, negotiate the contract and coordinate the shoot or appearance. You deal with one team from brief to final report.",
+  },
+  {
+    q: "Are the people on your roster really available?",
+    a: "Every public profile is listed with the talent's permission. Availability depends on dates and schedules, so we confirm it for your specific campaign before you commit to anything.",
+  },
+  {
+    q: "How much does a celebrity brand promotion cost?",
+    a: "It ranges from under ₹1 lakh for a creator collaboration to many lakhs for a film star ambassador deal. Share your budget and we'll find the best fit.",
+  },
+  {
+    q: "What kind of software do you build?",
+    a: "Web applications, SaaS products, mobile apps (iOS and Android), e-commerce stores, admin dashboards and AI integrations. We handle design, development, testing, launch and ongoing support.",
+  },
+  {
+    q: "How long does a software project take?",
+    a: "A marketing website takes 2–4 weeks. An MVP web or mobile app usually takes 8–14 weeks. You get a clear timeline and a fixed quote before we start.",
+  },
+  {
+    q: "Can you do both for the same brand?",
+    a: "That's our sweet spot. We build your product or store and launch it with the right famous face, so the tech and the campaign are planned together.",
+  },
+];
+
 async function main() {
+  for (const [i, f] of faqs.entries()) {
+    const data = { question: f.q, answer: f.a, page: "home", order: i, published: true };
+    await db.faq.upsert({ where: { id: `faq_home_${i}` }, update: {}, create: { id: `faq_home_${i}`, ...data } });
+  }
+  console.log(`✓ ${faqs.length} FAQs`);
+
   for (const t of talent) {
+    const sx = social[t.slug];
+    const stats = sx
+      ? {
+          // No profile URLs: demo people are fictional, and guessed handles could belong to real accounts.
+          instagramFollowers: sx.ig ?? null,
+          youtubeSubscribers: sx.yt ?? null,
+          facebookFollowers: sx.fb ?? null,
+          xFollowers: sx.x ?? null,
+          engagementRate: sx.er,
+          avgViews: sx.views,
+          videoUrl: sx.video ?? null,
+          audience: sx.audience,
+        }
+      : {};
     const data = {
       ...t,
+      ...stats,
       consent: true,
       consentNote: "DEMO PROFILE: fictional person, replace before launch.",
       published: true,

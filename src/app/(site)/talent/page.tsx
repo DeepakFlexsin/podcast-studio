@@ -7,9 +7,11 @@ import { StatsStrip, compactStat, type Stat } from "@/components/shared/stats-st
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { HorizontalPinned } from "@/components/motion/horizontal-pinned";
-import { TalentDirectory } from "@/components/talent/talent-directory";
-import { TalentCard } from "@/components/talent/talent-card";
+import { TalentRoster, type RosterTalent } from "@/components/talent/talent-roster";
+import { TalentIntro } from "@/components/talent/talent-intro";
+import { PLATFORM_KEYS, toChannels } from "@/components/talent/platforms";
+import { toList } from "@/lib/list";
+import { FaqSection } from "@/components/home/faq-section";
 
 export const metadata: Metadata = {
   title: "Celebrity & Influencer Talent for Brand Promotions",
@@ -20,15 +22,29 @@ export const metadata: Metadata = {
 
 export default async function TalentPage() {
   const talent = await getPublishedTalent();
-  const cards = talent.map(({ slug, name, category, headline, imageUrl, reach, accent }) => ({
-    slug,
-    name,
-    category,
-    headline,
-    imageUrl,
-    reach,
-    accent,
+  const roster: RosterTalent[] = talent.map((t) => ({
+    slug: t.slug,
+    name: t.name,
+    category: t.category,
+    headline: t.headline,
+    imageUrl: t.imageUrl,
+    accent: t.accent,
+    location: t.location,
+    languages: t.languages,
+    reach: t.reach,
+    featured: t.featured,
+    startingPrice: t.startingPrice,
+    channels: toChannels(t),
+    engagementRate: t.engagementRate,
+    avgViews: t.avgViews,
+    videoUrl: t.videoUrl,
+    audience: t.audience,
+    offerings: toList(t.offerings).slice(0, 6),
   }));
+  const platformTotals = PLATFORM_KEYS.map((platform) => ({
+    platform,
+    followers: roster.reduce((n, t) => n + (t.channels.find((c) => c.platform === platform)?.followers ?? 0), 0),
+  })).filter((p) => p.followers > 0);
   const featured = talent.filter((t) => t.featured);
   const ring = (featured.length >= 6 ? featured : talent).slice(0, 12);
   const totalReach = talent.reduce((n, t) => n + t.reach, 0);
@@ -43,6 +59,13 @@ export default async function TalentPage() {
 
   return (
     <>
+      {ring.length >= 3 && (
+        <TalentIntro
+          faces={ring.slice(0, 7).map((t) => ({ key: t.slug, src: t.imageUrl, accent: t.accent }))}
+          total={totalReach}
+          platforms={platformTotals}
+        />
+      )}
       <CinematicHero
         id="talent-title"
         eyebrow="Talent roster"
@@ -71,37 +94,20 @@ export default async function TalentPage() {
 
       <VelocityMarquee label="Who we book" top={["Actors", "Athletes", "Musicians", "Creators"]} bottom={["Launches", "Events", "Campaigns", "Collabs"]} />
 
-      {featured.length >= 3 && (
-        <section aria-label="Featured talent" className="py-24 lg:py-0">
-          <HorizontalPinned
-            eyebrow="In the spotlight"
-            title="Faces brands are booking now."
-            lede="A few of the names our clients ask for most. Click any card for rates, reach and availability."
-            action={
-              <ButtonLink href="#roster" variant="secondary">
-                See everyone
-              </ButtonLink>
-            }
-            items={featured.slice(0, 10).map((t, i) => ({
-              key: t.slug,
-              node: <TalentCard t={cards.find((c) => c.slug === t.slug)!} priority={i < 2} />,
-            }))}
-          />
-        </section>
-      )}
-
       <section id="roster" aria-labelledby="roster-title" className="scroll-mt-24 py-24 sm:py-32">
         <Container>
           <SectionHeading
             eyebrow="The full roster"
-            title={<span id="roster-title">Find the perfect fit.</span>}
-            lede="Tell us your brief and we'll handle availability, rates and contracts."
+            title={<span id="roster-title">Every face, every platform, one list.</span>}
+            lede="Compare audience size on Instagram, YouTube, Facebook and X, engagement, average views and rates side by side. Tap a row for details."
           />
-          <div className="mt-12">
-            <TalentDirectory talent={cards} />
+          <div className="mt-10">
+            <TalentRoster talent={roster} />
           </div>
         </Container>
       </section>
+
+      <FaqSection page="talent" title="Booking talent, answered." />
     </>
   );
 }

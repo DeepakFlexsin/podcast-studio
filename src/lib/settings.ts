@@ -15,3 +15,12 @@ export async function getSettings(): Promise<SiteSettings> {
   const pick = Object.fromEntries(Object.keys(DEFAULT_SETTINGS).map((k) => [k, row[k as keyof typeof row]])) as SiteSettings;
   return { ...pick, name: pick.name.trim() || DEFAULT_SETTINGS.name };
 }
+
+/** Admin-entered recipients for new-enquiry emails. Server-only: never part of SiteSettings. */
+export async function getNotifyEmails(): Promise<string> {
+  "use cache";
+  cacheTag(SETTINGS_TAG);
+  cacheLife("days");
+  const row = await db.setting.findUnique({ where: { id: 1 }, select: { notifyEmails: true } });
+  return row?.notifyEmails ?? "";
+}
