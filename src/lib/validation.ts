@@ -61,7 +61,21 @@ export const talentSchema = z
     instagram: optionalUrl,
     youtube: optionalUrl,
     x: optionalUrl,
+    facebook: optionalUrl,
     website: optionalUrl,
+    instagramFollowers: optionalInt,
+    youtubeSubscribers: optionalInt,
+    facebookFollowers: optionalInt,
+    xFollowers: optionalInt,
+    engagementRate: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v ? Number(v.replace(/[%\s]/g, "")) : null))
+      .refine((v) => v === null || (Number.isFinite(v) && v >= 0 && v <= 100), "Enter a percentage between 0 and 100"),
+    avgViews: optionalInt,
+    videoUrl: optionalUrl,
+    audience: optionalText,
     startingPrice: optionalInt,
     accent: hex,
     consent: checkbox,
@@ -70,6 +84,11 @@ export const talentSchema = z
     published: checkbox,
     order,
   })
+  // Total followers defaults to the sum of the platform counts when left empty.
+  .transform((d) => ({
+    ...d,
+    reach: d.reach || (d.instagramFollowers ?? 0) + (d.youtubeSubscribers ?? 0) + (d.facebookFollowers ?? 0) + (d.xFollowers ?? 0),
+  }))
   .refine((d) => !d.published || d.consent, {
     message: "You can only publish a profile after the talent has agreed to be listed (tick consent).",
     path: ["published"],
@@ -140,7 +159,13 @@ export const videoSchema = z
 export const enquirySchema = z.object({
   type: z.enum(["talent", "service", "general"]),
   name: z.string().trim().min(2, "Please tell us your name").max(120),
-  email: z.email("Enter a valid email").trim().max(200),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, "Enter your email")
+    .max(200)
+    .pipe(z.email("Enter a valid email address, e.g. name@company.com")),
   phone: z
     .string()
     .trim()
@@ -149,8 +174,6 @@ export const enquirySchema = z.object({
     .refine((v) => !v || /^[+\d][\d\s-]{6,}$/.test(v), "Enter a valid phone number")
     .transform((v) => (v ? v : null)),
   company: optionalText,
-  budget: optionalText,
-  eventDate: optionalText,
   message: z.string().trim().min(10, "A few more details please (10+ characters)").max(4000),
   talentId: optionalText,
   serviceId: optionalText,
@@ -161,6 +184,52 @@ export const enquirySchema = z.object({
 export const enquiryStatuses = ["new", "contacted", "won", "lost"] as const;
 
 export type FieldErrors = Record<string, string[] | undefined>;
+// ---------- FAQ (/admin/faqs) ----------
+export const faqPages = ["home", "talent", "services", "editing", "blog", "contact"] as const;
+
+export const faqSchema = z.object({
+  question: z.string().trim().min(5, "Write the question").max(300),
+  answer: z.string().trim().min(5, "Write the answer").max(3000),
+  page: z.enum(faqPages).default("home"),
+  published: checkbox,
+  order,
+});
+
+// ---------- Blog (/admin/blog) ----------
+export const postSchema = z.object({
+  title: z.string().trim().min(5, "Title is required").max(160),
+  slug,
+  excerpt: z.string().trim().min(20, "Write a 1-2 sentence summary (used on cards and as a fallback meta description)").max(400),
+  content: z.string().trim().min(50, "The article needs some content").max(200_000),
+  coverUrl: optionalUrl,
+  coverAlt: optionalText,
+  category: z.string().trim().min(2, "Pick a category").max(60).default("Guides"),
+  tags: z
+    .string()
+    .trim()
+    .max(500)
+    .default("")
+    .transform((v) =>
+      Array.from(new Set(v.split(",").map((t) => t.trim()).filter(Boolean)))
+        .slice(0, 12)
+        .join(", "),
+    ),
+  author: z.string().trim().max(80).default(""),
+  seoTitle: z.string().trim().max(70, "Keep the SEO title under 70 characters").optional().transform((v) => v || null),
+  seoDescription: z.string().trim().max(170, "Keep the meta description under 170 characters").optional().transform((v) => v || null),
+  focusKeyword: z.string().trim().max(80).optional().transform((v) => v || null),
+  canonicalUrl: optionalUrl,
+  noindex: checkbox,
+  published: checkbox,
+  featured: checkbox,
+  publishedAt: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? new Date(v) : null))
+    .refine((d) => d === null || !Number.isNaN(d.getTime()), "Invalid date"),
+});
+
 export type FormState = { ok: boolean; message?: string; errors?: FieldErrors } | null;
 
 /** Turn a Zod error into { field: [messages] } for inline form errors. */
@@ -193,4 +262,65 @@ export const settingsSchema = z.object({
   linkedin: socialUrl,
   x: socialUrl,
   facebook: socialUrl,
+  /** Who gets new-enquiry emails: one per line or comma-separated. */
+  notifyEmails: z
+    .string()
+    .max(2000)
+    .optional()
+    .default("")
+    .superRefine((v, ctx) => {
+      const list = v.split(/[\s,;]+/).filter(Boolean);
+      const bad = list.filter((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e));
+      if (bad.length) ctx.addIssue({ code: "custom", message: `Not a valid email: ${bad.slice(0, 3).join(", ")}` });
+      if (list.length > 20) ctx.addIssue({ code: "custom", message: "Up to 20 addresses" });
+    })
+    .transform((v) =>
+      Array.from(new Set(v.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))).join("\n"),
+    ),
+});
+
+// ---------- Client accounts & bookings ----------
+const clientEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "Enter your email")
+  .max(200)
+  .pipe(z.email("Enter a valid email address, e.g. name@company.com"));
+
+export const registerSchema = z.object({
+  name: z.string().trim().min(2, "Please tell us your name").max(120),
+  email: clientEmail,
+  password: z.string().min(8, "Use at least 8 characters").max(128, "That's too long (max 128)"),
+});
+
+export const signInSchema = z.object({
+  email: clientEmail,
+  password: z.string().min(1, "Enter your password").max(128),
+});
+
+export const bookingStatuses = ["pending", "confirmed", "declined", "completed", "cancelled"] as const;
+export type BookingStatus = (typeof bookingStatuses)[number];
+
+/** Today's date as YYYY-MM-DD in India time (bookings are local events). */
+export const todayIST = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+
+export const bookingSchema = z.object({
+  talentId: z.string().min(1).max(40),
+  service: z.string().trim().min(2, "Pick what you need").max(120),
+  eventDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date")
+    .refine((d) => d >= todayIST(), "Pick today or a future date")
+    .refine((d) => d <= `${Number(todayIST().slice(0, 4)) + 2}${todayIST().slice(4)}`, "Pick a date within the next 2 years")
+    .transform((d) => new Date(`${d}T00:00:00.000Z`)),
+  city: z.string().trim().min(2, "Where will it happen? (city, or 'Online')").max(80),
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .optional()
+    .refine((v) => !v || /^[+\d][\d\s-]{6,}$/.test(v), "Enter a valid phone number")
+    .transform((v) => (v ? v : null)),
+  details: z.string().trim().min(10, "A few more details please (10+ characters)").max(3000),
 });

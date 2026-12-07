@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Globe, Languages, MapPin, Users } from "lucide-react";
+import { ArrowLeft, CalendarCheck, Globe, Languages, MapPin, Users } from "lucide-react";
 import { getTalentBySlug, slugParams } from "@/lib/data";
 import { compactNumber, toList } from "@/lib/list";
 import { formatINR } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitHeading } from "@/components/motion/split-heading";
 import { EnquiryForm } from "@/components/shared/enquiry-form";
-import { InstagramIcon, YoutubeIcon } from "@/components/icons/social";
+import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon } from "@/components/icons/social";
 import { ProfilePortrait, StaggerIn, StaggerItem } from "@/components/talent/profile-hero";
 
 export async function generateStaticParams() {
@@ -39,6 +39,8 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
   const socials = [
     t.instagram && { href: t.instagram, label: "Instagram", Icon: InstagramIcon },
     t.youtube && { href: t.youtube, label: "YouTube", Icon: YoutubeIcon },
+    t.facebook && { href: t.facebook, label: "Facebook", Icon: FacebookIcon },
+    t.x && { href: t.x, label: "X", Icon: XIcon },
     t.website && { href: t.website, label: "Website", Icon: Globe },
   ].filter(Boolean) as { href: string; label: string; Icon: typeof Globe }[];
 
@@ -109,7 +111,7 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
               </StaggerItem>
 
               <StaggerItem className="mt-10 flex flex-wrap items-center gap-3">
-                <ButtonLink href="#book" size="lg">
+                <ButtonLink href={`/talent/${t.slug}/book`} size="lg">
                   Book {t.name.split(" ")[0]}
                 </ButtonLink>
                 {socials.map(({ href, label, Icon }) => (
@@ -164,21 +166,45 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
       <section id="book" className="scroll-mt-28 py-20">
         <Container className="max-w-4xl">
           <Reveal>
-            <h2 className="text-4xl font-semibold sm:text-5xl">
-              Book <span className="text-accent">{t.name}</span>
-            </h2>
-            <p className="mt-4 text-lg text-fg-muted">
-              Share your brief and dates. We&apos;ll confirm availability and a quote within 24 hours.
-            </p>
+            <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-border bg-bg-elevated p-8 sm:p-12">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full opacity-40 blur-3xl"
+                style={{ background: t.accent }}
+              />
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Ready when you are</p>
+              <h2 className="mt-3 text-4xl font-semibold sm:text-5xl">
+                Book <span className="text-accent">{t.name}</span>
+              </h2>
+              <ul className="mt-6 grid gap-3 text-fg-muted sm:grid-cols-3">
+                {["Pick what you need & a date", "We confirm within 24 hours", "Track it in My bookings"].map((x, i) => (
+                  <li key={x} className="flex items-center gap-3 text-sm">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 font-mono text-xs text-accent">{i + 1}</span>
+                    {x}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <ButtonLink href={`/talent/${t.slug}/book`} size="lg">
+                  <CalendarCheck className="h-4 w-4" aria-hidden /> Book {t.name.split(" ")[0]}
+                </ButtonLink>
+                <span className="text-sm text-fg-muted">Free account with just email &amp; password. No payment now.</span>
+              </div>
+            </div>
           </Reveal>
-          <Reveal delay={0.1} className="mt-10">
-            <EnquiryForm
-              type="talent"
-              talentId={t.id}
-              offerings={offerings}
-              subject={`Booking request: ${t.name}`}
-              submitLabel="Request booking"
-            />
+
+          <Reveal delay={0.1} className="mt-16">
+            <h3 className="text-2xl font-semibold">Have a question first?</h3>
+            <p className="mt-2 text-fg-muted">Ask us anything about {t.name}. No account needed.</p>
+            <div className="mt-6">
+              <EnquiryForm
+                type="talent"
+                talentId={t.id}
+                offerings={offerings}
+                subject={`Question about ${t.name}`}
+                submitLabel="Send question"
+              />
+            </div>
           </Reveal>
         </Container>
       </section>

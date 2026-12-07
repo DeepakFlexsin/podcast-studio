@@ -5,11 +5,16 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { TAGS } from "@/lib/data";
-import { SETTINGS_TAG } from "@/lib/settings";
+import { SETTINGS_TAG, getNotifyEmails, getSettings } from "@/lib/settings";
+import { explainMailError, mailConfigured, parseEmails, sendBookingClientEmail, sendTestEmail } from "@/lib/mail";
 import { slugify } from "@/lib/list";
+import { readingMinutes } from "@/lib/blog";
 import {
+  bookingStatuses,
   enquiryStatuses,
+  faqSchema,
   fieldErrors,
+  postSchema,
   serviceSchema,
   talentSchema,
   videoSchema,
@@ -18,13 +23,14 @@ import {
   settingsSchema,
 } from "@/lib/validation";
 
-type Model = "talent" | "service" | "work" | "video";
+type Model = "talent" | "service" | "work" | "video" | "post";
 
 const config = {
   talent: { schema: talentSchema, tag: TAGS.talent, list: "/admin/talent", nameField: "name" },
   service: { schema: serviceSchema, tag: TAGS.services, list: "/admin/services", nameField: "title" },
   work: { schema: workSchema, tag: TAGS.work, list: "/admin/work", nameField: "title" },
   video: { schema: videoSchema, tag: TAGS.videos, list: "/admin/videos", nameField: "title" },
+  post: { schema: postSchema, tag: TAGS.blog, list: "/admin/blog", nameField: "title" },
 } as const;
 
 /** Find a free slug: "riya-kapoor", "riya-kapoor-2", ... */
@@ -40,7 +46,9 @@ async function uniqueSlug(model: Model, base: string, excludeId?: string) {
           ? await db.service.findFirst({ where, select: { id: true } })
           : model === "work"
             ? await db.work.findFirst({ where, select: { id: true } })
-            : await db.video.findFirst({ where, select: { id: true } });
+            : model === "post"
+              ? await db.post.findFirst({ where, select: { id: true } })
+              : await db.video.findFirst({ where, select: { id: true } });
     if (!exists) return candidate;
   }
   return `${root}-${Date.now().toString(36)}`;
@@ -74,6 +82,16 @@ export async function saveItem(model: Model, _prev: FormState, formData: FormDat
       const d = data as Parameters<typeof db.work.create>[0]["data"];
       if (id) await db.work.update({ where: { id }, data: d });
       else await db.work.create({ data: d });
+    } else if (model === "post") {
+      const d = data as Parameters<typeof db.post.create>[0]["data"];
+      d.readMinutes = readingMinutes(d.content);
+      // First publish stamps the date (unless one was set by hand); it never moves after that.
+      if (d.published && !d.publishedAt) {
+        const prev = id ? await db.post.findUnique({ where: { id }, select: { publishedAt: true } }) : null;
+        d.publishedAt = prev?.publishedAt ?? new Date();
+      }
+      if (id) await db.post.update({ where: { id }, data: d });
+      else await db.post.create({ data: d });
     } else {
       const d = data as Parameters<typeof db.video.create>[0]["data"];
       if (id) await db.video.update({ where: { id }, data: d });
@@ -94,6 +112,7 @@ export async function deleteItem(model: Model, id: string) {
   if (model === "talent") await db.talent.delete({ where: { id } });
   else if (model === "service") await db.service.delete({ where: { id } });
   else if (model === "work") await db.work.delete({ where: { id } });
+  else if (model === "post") await db.post.delete({ where: { id } });
   else await db.video.delete({ where: { id } });
   updateTag(config[model].tag);
   redirect(config[model].list);
@@ -112,6 +131,12 @@ export async function toggleFlag(model: Model, id: string, flag: "published" | "
     await db.service.update({ where: { id }, data: { [flag]: value } });
   } else if (model === "work") {
     await db.work.update({ where: { id }, data: { [flag]: value } });
+  } else if (model === "post") {
+    const p = await db.post.findUnique({ where: { id }, select: { publishedAt: true } });
+    await db.post.update({
+      where: { id },
+      data: { [flag]: value, ...(flag === "published" && value && !p?.publishedAt ? { publishedAt: new Date() } : {}) },
+    });
   } else {
     await db.video.update({ where: { id }, data: { [flag]: value } });
   }
@@ -126,6 +151,32 @@ export async function updateEnquiry(id: string, formData: FormData) {
   if (!(enquiryStatuses as readonly string[]).includes(status)) return;
   await db.enquiry.update({ where: { id }, data: { status, adminNote: adminNote || null } });
   updateTag("enquiries");
+}
+
+/** Update a client booking; optionally email the client about the change. */
+export async function updateBooking(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const status = String(formData.get("status") ?? "");
+  const adminNote = String(formData.get("adminNote") ?? "").trim().slice(0, 2000) || null;
+  const notify = formData.get("notify") === "on";
+  if (!(bookingStatuses as readonly string[]).includes(status)) return { ok: false, message: "Pick a valid status." };
+
+  const booking = await db.booking.update({ where: { id }, data: { status, adminNote }, include: { client: true } });
+  if (!notify) return { ok: true, message: "Saved." };
+  if (!mailConfigured()) return { ok: true, message: "Saved, but email isn't set up (SMTP_USER / SMTP_PASS), so the client wasn't emailed." };
+  try {
+    const [{ name: brand, email }, list] = await Promise.all([getSettings(), getNotifyEmails()]);
+    await sendBookingClientEmail(booking, booking.client, brand, email || parseEmails(list)[0]);
+    return { ok: true, message: `Saved and emailed ${booking.client.email}.` };
+  } catch (e) {
+    return { ok: false, message: `Saved, but the email failed: ${explainMailError(e)}` };
+  }
+}
+
+export async function deleteBooking(id: string) {
+  await requireAdmin();
+  await db.booking.delete({ where: { id } });
+  redirect("/admin/bookings");
 }
 
 export async function deleteEnquiry(id: string) {
@@ -148,4 +199,72 @@ export async function saveSettings(_prev: FormState, formData: FormData): Promis
   }
   updateTag(SETTINGS_TAG);
   return { ok: true, message: "Saved. The website now shows these details." };
+}
+
+/* ---------- FAQs ---------- */
+
+export async function saveFaq(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const raw = Object.fromEntries(formData) as Record<string, string>;
+  const parsed = faqSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, message: "Please fix the highlighted fields.", errors: fieldErrors(parsed.error) };
+  }
+  try {
+    if (raw.id) await db.faq.update({ where: { id: raw.id }, data: parsed.data });
+    else await db.faq.create({ data: parsed.data });
+  } catch (e) {
+    console.error(e);
+    return { ok: false, message: "Couldn't save. Please try again." };
+  }
+  updateTag(TAGS.faqs);
+  if (!raw.id) redirect("/admin/faqs?saved=1");
+  return { ok: true, message: "Saved. The FAQ is updated on the website." };
+}
+
+export async function deleteFaq(id: string) {
+  await requireAdmin();
+  await db.faq.delete({ where: { id } });
+  updateTag(TAGS.faqs);
+  redirect("/admin/faqs");
+}
+
+export async function toggleFaq(id: string, published: boolean) {
+  await requireAdmin();
+  await db.faq.update({ where: { id }, data: { published } });
+  updateTag(TAGS.faqs);
+}
+
+/** Move a FAQ one step up/down within its page. */
+export async function moveFaq(id: string, dir: -1 | 1) {
+  await requireAdmin();
+  const faq = await db.faq.findUnique({ where: { id }, select: { page: true } });
+  if (!faq) return;
+  const list = await db.faq.findMany({ where: { page: faq.page }, orderBy: [{ order: "asc" }, { createdAt: "asc" }], select: { id: true } });
+  const i = list.findIndex((f) => f.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  await db.$transaction(list.map((f, n) => db.faq.update({ where: { id: f.id }, data: { order: n } })));
+  updateTag(TAGS.faqs);
+}
+
+/* ---------- Email ---------- */
+
+/** "Send test email" in settings: uses the addresses currently typed in the box (saved or not). */
+export async function sendTestEmailAction(recipients: string): Promise<{ ok: boolean; message: string }> {
+  await requireAdmin();
+  if (!mailConfigured()) {
+    return { ok: false, message: "Email isn't set up on the server yet: add SMTP_USER and SMTP_PASS (Gmail App Password) to the environment variables." };
+  }
+  const to = parseEmails(recipients);
+  if (!to.length) return { ok: false, message: "Add at least one valid email address first." };
+  try {
+    const { name } = await getSettings();
+    await sendTestEmail(to, name);
+    return { ok: true, message: `Test email sent to ${to.join(", ")}. Check the inbox (and spam folder).` };
+  } catch (err) {
+    console.error("Test email failed:", err);
+    return { ok: false, message: explainMailError(err) };
+  }
 }

@@ -7,7 +7,7 @@ import { db } from "./db";
  * updateTag("talent" | "services" | "work") so edits show up instantly.
  */
 
-export const TAGS = { talent: "talent", services: "services", work: "work", videos: "videos" } as const;
+export const TAGS = { talent: "talent", services: "services", work: "work", videos: "videos", faqs: "faqs", blog: "blog" } as const;
 
 export async function getPublishedTalent() {
   "use cache";
@@ -67,10 +67,58 @@ export async function getPublishedVideos() {
   });
 }
 
+/** FAQs for one page ("home", "talent", ...), in admin order. */
+export async function getFaqs(page: string) {
+  "use cache";
+  cacheTag(TAGS.faqs);
+  cacheLife("days");
+  return db.faq.findMany({
+    where: { page, published: true },
+    orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+    select: { id: true, question: true, answer: true },
+  });
+}
+
+const postCard = {
+  slug: true,
+  title: true,
+  excerpt: true,
+  coverUrl: true,
+  coverAlt: true,
+  category: true,
+  tags: true,
+  author: true,
+  readMinutes: true,
+  featured: true,
+  publishedAt: true,
+  updatedAt: true,
+} as const;
+
+/** Published posts, newest first (cards only, no body). */
+export async function getPublishedPosts() {
+  "use cache";
+  cacheTag(TAGS.blog);
+  cacheLife("hours");
+  return db.post.findMany({
+    where: { published: true },
+    orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+    select: postCard,
+  });
+}
+
+export async function getPostBySlug(slug: string) {
+  "use cache";
+  cacheTag(TAGS.blog);
+  cacheLife("hours");
+  return db.post.findFirst({ where: { slug, published: true } });
+}
+
 /** generateStaticParams must return ≥1 entry with Cache Components; fall back to a placeholder that 404s. */
-export async function slugParams(kind: "talent" | "services" | "work") {
+export async function slugParams(kind: "talent" | "services" | "work" | "blog") {
   const rows =
-    kind === "talent"
+    kind === "blog"
+      ? await db.post.findMany({ where: { published: true }, select: { slug: true } })
+      : kind === "talent"
       ? await db.talent.findMany({ where: { published: true, consent: true }, select: { slug: true } })
       : kind === "services"
         ? await db.service.findMany({ where: { published: true }, select: { slug: true } })

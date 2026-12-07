@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { WhatsappButton } from "@/components/layout/whatsapp-button";
 import { SettingsProvider } from "@/components/providers/settings-provider";
 import { getSettings } from "@/lib/settings";
+import { AdsenseScript } from "@/components/ads/adsense";
 
 /** Public website chrome (the admin panel has its own layout). */
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
@@ -27,6 +28,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       </main>
       <Footer />
       <WhatsappButton />
+      <AdsenseScript />
     </SettingsProvider>
   );
 }

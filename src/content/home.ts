@@ -62,30 +62,3 @@ export const testimonials = [
     role: "Edtech company",
   },
 ];
-
-export const faqs = [
-  {
-    q: "How does booking a celebrity work?",
-    a: "Send us your brief: product, goal, budget and dates. We shortlist suitable talent, confirm availability and rates, negotiate the contract and coordinate the shoot or appearance. You deal with one team from brief to final report.",
-  },
-  {
-    q: "Are the people on your roster really available?",
-    a: "Every public profile is listed with the talent's permission. Availability depends on dates and schedules, so we confirm it for your specific campaign before you commit to anything.",
-  },
-  {
-    q: "How much does a celebrity brand promotion cost?",
-    a: "It ranges from under ₹1 lakh for a creator collaboration to many lakhs for a film star ambassador deal. Share your budget and we'll find the best fit.",
-  },
-  {
-    q: "What kind of software do you build?",
-    a: "Web applications, SaaS products, mobile apps (iOS and Android), e-commerce stores, admin dashboards and AI integrations. We handle design, development, testing, launch and ongoing support.",
-  },
-  {
-    q: "How long does a software project take?",
-    a: "A marketing website takes 2–4 weeks. An MVP web or mobile app usually takes 8–14 weeks. You get a clear timeline and a fixed quote before we start.",
-  },
-  {
-    q: "Can you do both for the same brand?",
-    a: "That's our sweet spot. We build your product or store and launch it with the right famous face, so the tech and the campaign are planned together.",
-  },
-];

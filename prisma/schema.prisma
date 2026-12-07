@@ -29,7 +29,21 @@ model Talent {
   instagram   String?
   youtube     String?
   x           String?
+  facebook    String?
   website     String?
+  /// Per-platform audience (null = not shared). Shown on the roster list.
+  instagramFollowers Int?
+  youtubeSubscribers Int?
+  facebookFollowers  Int?
+  xFollowers         Int?
+  /// Average engagement rate in percent, e.g. 4.2
+  engagementRate Float?
+  /// Average views per post / video
+  avgViews    Int?
+  /// Latest or live video (YouTube / Vimeo link)
+  videoUrl    String?
+  /// Short audience summary, e.g. "68% aged 18-34 · Top city: Mumbai"
+  audience    String?
   startingPrice Int?   // INR. Null = "On request"
   accent      String   @default("#ff5a36")
   /// Must be true before a profile can be published (talent agreed to be listed).
@@ -39,6 +53,7 @@ model Talent {
   published   Boolean  @default(false)
   order       Int      @default(0)
   enquiries   Enquiry[]
+  bookings    Booking[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -107,6 +122,10 @@ model Enquiry {
   message   String
   status    String   @default("new") // new | contacted | won | lost
   adminNote String?
+  /// When the notification email went out (null = not sent / failed)
+  notifiedAt DateTime?
+  /// Last email error, shown in admin so a broken SMTP setup is noticed
+  notifyError String?
   talent    Talent?  @relation(fields: [talentId], references: [id], onDelete: SetNull)
   talentId  String?
   service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
@@ -157,5 +176,93 @@ model Setting {
   linkedin  String   @default("")
   x         String   @default("")
   facebook  String   @default("")
+  /// Who receives new-enquiry emails: comma/newline-separated. Server-only, never sent to the browser.
+  notifyEmails String @default("")
   updatedAt DateTime @updatedAt
+}
+
+/// Question & answer shown in the FAQ section of a page (edited in /admin/faqs).
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  /// Which page shows it: "home", "talent", "services", "editing", "blog"...
+  page      String   @default("home")
+  published Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([page, published, order])
+}
+
+/// Blog article (written in Markdown in /admin/blog).
+model Post {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  title          String
+  excerpt        String
+  /// Markdown body
+  content        String
+  coverUrl       String?
+  coverAlt       String?
+  category       String    @default("Guides")
+  /// Comma-separated
+  tags           String    @default("")
+  author         String    @default("")
+  // ── SEO ──
+  seoTitle       String?
+  seoDescription String?
+  focusKeyword   String?
+  canonicalUrl   String?
+  noindex        Boolean   @default(false)
+  readMinutes    Int       @default(1)
+  published      Boolean   @default(false)
+  featured       Boolean   @default(false)
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([published, publishedAt])
+}
+
+/// A customer account (brands / people booking talent). Email + password login.
+model Client {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  /// scrypt hash: "scrypt$<salt>$<hash>"
+  passwordHash String
+  phone        String?
+  company      String?
+  bookings     Booking[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+/// A booking request for a talent, made by a logged-in client.
+model Booking {
+  id          String    @id @default(cuid())
+  client      Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  clientId    String
+  talent      Talent?   @relation(fields: [talentId], references: [id], onDelete: SetNull)
+  talentId    String?
+  /// Snapshot so the booking still reads well if the talent is removed
+  talentName  String
+  /// What they want, e.g. "Brand promotion"
+  service     String
+  eventDate   DateTime
+  city        String
+  phone       String?
+  details     String
+  /// pending | confirmed | declined | completed | cancelled
+  status      String    @default("pending")
+  /// Message from the team, shown to the client
+  adminNote   String?
+  notifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([clientId, createdAt])
+  @@index([status, createdAt])
 }

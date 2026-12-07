@@ -18,7 +18,7 @@ export type ListItem = {
 
 /** Shared admin list: cards on mobile, rows on desktop (no horizontal scrolling tables). */
 export function ItemList({ model, items, newHref, editBase, noun }: {
-  model: "talent" | "service" | "work" | "video";
+  model: "talent" | "service" | "work" | "video" | "post";
   items: ListItem[];
   newHref: string;
   editBase: string;

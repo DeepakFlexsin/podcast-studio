@@ -265,15 +265,13 @@ function Cloud({ shapes, controls, accent, base, lite, onStage }: {
   const stage = useRef(-1);
   const pointer3 = useMemo(() => new THREE.Vector3(99, 99, 99), []);
 
-  const [buffers, setBuffers] = useState<Float32Array[]>([]);
   const seeds = useMemo(() => {
     const r = mulberry(7);
     return new Float32Array(COUNT_N).map(() => r());
   }, [COUNT_N]);
 
-  useEffect(() => {
-    setBuffers(shapes.map((s) => shapePositions(s, COUNT_N)));
-  }, [shapes, COUNT_N]);
+  // This scene is client-only (loaded with ssr: false), so sampling can run during render.
+  const buffers = useMemo(() => shapes.map((s) => shapePositions(s, COUNT_N)), [shapes, COUNT_N]);
 
   const geometry = useMemo(() => {
     const g = new THREE.BufferGeometry();

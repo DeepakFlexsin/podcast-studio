@@ -18,6 +18,7 @@ export const mainNav: NavItem[] = [
   { label: "Services", href: "/services" },
   { label: "Editing", href: "/editing" },
   { label: "Work", href: "/work" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -54,6 +55,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     items: [
       { label: "Our work", href: "/work" },
       { label: "All services", href: "/services" },
+      { label: "Blog", href: "/blog" },
       { label: "Contact", href: "/contact" },
     ],
   },

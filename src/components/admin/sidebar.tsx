@@ -3,18 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { Briefcase, Clapperboard, Settings, ExternalLink, Inbox, LayoutDashboard, LogOut, Sparkles, Star } from "lucide-react";
+import { Briefcase, CalendarCheck, Clapperboard, Settings, ExternalLink, HelpCircle, Inbox, LayoutDashboard, LogOut, Newspaper, Sparkles, Star } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 export const adminNav = [
   { href: "/admin", label: "Dashboard", Icon: LayoutDashboard },
+  { href: "/admin/bookings", label: "Bookings", Icon: CalendarCheck },
   { href: "/admin/enquiries", label: "Enquiries", Icon: Inbox },
   { href: "/admin/talent", label: "Talent", Icon: Star },
   { href: "/admin/services", label: "Services", Icon: Sparkles },
   { href: "/admin/videos", label: "Videos", Icon: Clapperboard },
   { href: "/admin/work", label: "Work", Icon: Briefcase },
+  { href: "/admin/blog", label: "Blog", Icon: Newspaper },
+  { href: "/admin/faqs", label: "FAQs", Icon: HelpCircle },
   { href: "/admin/settings", label: "Settings", Icon: Settings },
 ];
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { mainNav } from "@/config/site";
 import { waLink } from "@/lib/site-settings";
@@ -103,6 +103,14 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <Link
+            href="/account"
+            aria-label="My account & bookings"
+            title="My bookings"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-fg/5 hover:text-fg"
+          >
+            <UserRound className="h-5 w-5" aria-hidden />
+          </Link>
           <div className="hidden sm:block">
             <Magnetic>
               <ButtonLink href="/contact" size="sm">
@@ -159,6 +167,9 @@ export function Navbar() {
             <div className="mt-6 flex flex-col gap-3">
               <ButtonLink href="/contact" onClick={() => setOpen(false)}>
                 Start a project
+              </ButtonLink>
+              <ButtonLink href="/account" variant="secondary" onClick={() => setOpen(false)}>
+                <UserRound className="h-4 w-4" aria-hidden /> My bookings
               </ButtonLink>
               {wa && (
                 <ButtonLink href={wa} variant="secondary">

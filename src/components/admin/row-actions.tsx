@@ -5,7 +5,7 @@ import { Loader2, Trash2 } from "lucide-react";
 import { deleteItem, toggleFlag } from "@/app/actions/admin";
 import { cn } from "@/lib/utils";
 
-type Model = "talent" | "service" | "work" | "video";
+type Model = "talent" | "service" | "work" | "video" | "post";
 
 /** Instant on/off switch for published / featured, with optimistic UI. */
 export function FlagToggle({ model, id, flag, value, label }: {

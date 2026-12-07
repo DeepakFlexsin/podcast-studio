@@ -165,3 +165,40 @@ html.intro { overflow: hidden; }
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Horizontally scrolling chip rows without a visible scrollbar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Talent page opener: needs JS, skipped on repeat visits and with reduced motion. */
+.talent-intro { display: none; }
+html.js:not(.talent-intro-seen) .talent-intro { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  html.js .talent-intro { display: none; }
+}
+
+/* ── Blog article typography ───────────────────────────────── */
+.prose-article { font-size: 1.125rem; line-height: 1.8; color: var(--fg); }
+.prose-article > * + * { margin-top: 1.25em; }
+.prose-article p, .prose-article li { color: color-mix(in oklab, var(--fg) 85%, transparent); }
+.prose-article h2 { margin-top: 2.2em; font-family: var(--font-display, inherit); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; scroll-margin-top: 7rem; }
+.prose-article h3 { margin-top: 1.8em; font-size: 1.35rem; font-weight: 600; line-height: 1.3; scroll-margin-top: 7rem; }
+.prose-article h4 { margin-top: 1.5em; font-weight: 600; }
+.prose-article a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.prose-article a:hover { text-decoration-thickness: 2px; }
+.prose-article strong { color: var(--fg); font-weight: 600; }
+.prose-article ul, .prose-article ol { padding-left: 1.4em; }
+.prose-article ul { list-style: disc; }
+.prose-article ol { list-style: decimal; }
+.prose-article li + li { margin-top: 0.4em; }
+.prose-article li::marker { color: var(--accent); }
+.prose-article blockquote { border-left: 3px solid var(--accent); padding: 0.25em 0 0.25em 1.25em; font-size: 1.2em; font-style: italic; }
+.prose-article figure img { width: 100%; border-radius: 1.25rem; border: 1px solid var(--border); }
+.prose-article figcaption { margin-top: 0.6em; text-align: center; font-size: 0.875rem; color: var(--fg-muted); }
+.prose-article code { border-radius: 0.375rem; background: color-mix(in oklab, var(--fg) 8%, transparent); padding: 0.15em 0.4em; font-size: 0.9em; }
+.prose-article pre { overflow-x: auto; border-radius: 1rem; border: 1px solid var(--border); background: var(--bg-elevated); padding: 1.1em 1.25em; font-size: 0.9rem; line-height: 1.6; }
+.prose-article pre code { background: none; padding: 0; }
+.prose-article hr { margin: 3em 0; border-color: var(--border); }
+.prose-article table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.prose-article th, .prose-article td { border-bottom: 1px solid var(--border); padding: 0.7em 0.8em; text-align: left; }
+.prose-article th { font-weight: 600; }
