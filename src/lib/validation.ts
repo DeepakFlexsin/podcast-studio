@@ -89,10 +89,7 @@ export const talentSchema = z
     ...d,
     reach: d.reach || (d.instagramFollowers ?? 0) + (d.youtubeSubscribers ?? 0) + (d.facebookFollowers ?? 0) + (d.xFollowers ?? 0),
   }))
-  .refine((d) => !d.published || d.consent, {
-    message: "You can only publish a profile after the talent has agreed to be listed (tick consent).",
-    path: ["published"],
-  });
+;
 
 export const serviceSchema = z.object({
   title: z.string().trim().min(2, "Title is required").max(120),

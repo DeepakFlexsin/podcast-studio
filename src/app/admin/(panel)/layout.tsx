@@ -2,9 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
-import { SidebarFallback, SidebarFooter, SidebarLinks } from "@/components/admin/sidebar";
+import { SidebarFallback, SidebarFooter, SidebarLinks, MobileHeader } from "@/components/admin/sidebar";
 
-/** Everything that reads the session (cookies) lives inside <Suspense>, as Cache Components requires. */
 async function Gate({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   return <>{children}</>;
@@ -24,20 +23,23 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
   const { name } = await getSettings();
   return (
     <div className="lg:flex">
-      <aside className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-border bg-bg/90 px-4 py-3 backdrop-blur lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:items-stretch lg:border-r lg:border-b-0 lg:px-4 lg:py-6">
-        <div className="flex items-center gap-4 lg:flex-col lg:items-stretch lg:gap-8">
-          <Link href="/admin" className="hidden items-center gap-2 px-3 font-display text-lg font-semibold lg:flex">
-            <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-accent" />
-            {name} admin
-          </Link>
-          <nav aria-label="Admin">
-            <Suspense fallback={<SidebarFallback />}>
-              <SidebarLinks />
-            </Suspense>
-          </nav>
-        </div>
+      {/* Mobile top bar + drawer */}
+      <MobileHeader name={name} />
+
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:gap-8 lg:border-r lg:border-border lg:px-4 lg:py-6">
+        <Link href="/admin" className="flex items-center gap-2 px-3 font-display text-lg font-semibold">
+          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-accent" />
+          {name} admin
+        </Link>
+        <nav aria-label="Admin" className="flex-1 overflow-y-auto">
+          <Suspense fallback={<SidebarFallback />}>
+            <SidebarLinks />
+          </Suspense>
+        </nav>
         <SidebarFooter />
       </aside>
+
       <main className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
         <div className="mx-auto max-w-5xl">
           <Suspense fallback={<PageSkeleton />}>

@@ -26,7 +26,7 @@ function LinkList({ activePath }: { activePath?: string }) {
   return (
     <ul className="flex items-center gap-1">
       {mainNav.map((item) => {
-        const active = activePath ? activePath === item.href || activePath.startsWith(`${item.href}/`) : false;
+        const active = activePath ? (item.href === "/" ? activePath === "/" : activePath === item.href || activePath.startsWith(`${item.href}/`)) : false;
         return (
           <li key={item.href}>
             <Link

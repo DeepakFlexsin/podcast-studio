@@ -14,6 +14,7 @@ export const siteConfig = {
 export type NavItem = { label: string; href: string; description?: string };
 
 export const mainNav: NavItem[] = [
+  { label: "Home", href: "/" },
   { label: "Talent", href: "/talent" },
   { label: "Services", href: "/services" },
   { label: "Editing", href: "/editing" },
