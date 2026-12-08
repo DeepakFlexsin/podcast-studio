@@ -9,21 +9,26 @@ import { db } from "./db";
 
 export const TAGS = { talent: "talent", services: "services", work: "work", videos: "videos", faqs: "faqs", blog: "blog" } as const;
 
+/** The one-liner is optional in admin; fall back to the category so cards never show a blank line. */
+const withHeadline = <T extends { headline: string; category: string }>(t: T): T => ({ ...t, headline: t.headline.trim() || t.category });
+
 export async function getPublishedTalent() {
   "use cache";
   cacheTag(TAGS.talent);
   cacheLife("days");
-  return db.talent.findMany({
+  const rows = await db.talent.findMany({
     where: { published: true, consent: true },
     orderBy: [{ featured: "desc" }, { order: "asc" }, { createdAt: "desc" }],
   });
+  return rows.map(withHeadline);
 }
 
 export async function getTalentBySlug(slug: string) {
   "use cache";
   cacheTag(TAGS.talent);
   cacheLife("days");
-  return db.talent.findFirst({ where: { slug, published: true, consent: true } });
+  const t = await db.talent.findFirst({ where: { slug, published: true, consent: true } });
+  return t && withHeadline(t);
 }
 
 export async function getPublishedServices() {

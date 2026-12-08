@@ -11,14 +11,20 @@ type RevealProps = Omit<HTMLMotionProps<"div">, "ref"> & {
   as?: "div" | "li";
 };
 
-/** Fade + rise into view once, when scrolled into the viewport. */
-export function Reveal({ delay = 0, y = 28, as = "div", children, ...rest }: RevealProps) {
+/** Fade + rise (with a soft focus-pull) into view once, when scrolled into the viewport. */
+export function Reveal({ delay = 0, y = 24, as = "div", children, ...rest }: RevealProps) {
   const reduce = useReducedMotion();
   const animation = {
-    initial: reduce ? false : { opacity: 0, y },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-10% 0px" },
-    transition: { duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] as const },
+    initial: reduce ? false : { opacity: 0, y, filter: "blur(6px)" },
+    // transitionEnd drops the filter afterwards: a lingering one creates a containing block for fixed children.
+    whileInView: { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } },
+    viewport: { once: true, margin: "0px 0px -12% 0px" },
+    transition: {
+      default: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] as const },
+      opacity: { duration: 0.6, delay, ease: "easeOut" as const },
+      // Blur clears faster than the rise so text is crisp before it settles.
+      filter: { duration: 0.5, delay, ease: "easeOut" as const },
+    },
   };
   if (as === "li") {
     return (

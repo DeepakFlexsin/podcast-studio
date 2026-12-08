@@ -50,8 +50,8 @@ export const talentSchema = z
     name: z.string().trim().min(2, "Name is required").max(120),
     slug,
     category: z.string().trim().min(2, "Category is required").max(60),
-    headline: z.string().trim().min(5, "Add a short headline").max(160),
-    bio: z.string().trim().min(20, "Bio should be at least 20 characters").max(5000),
+    headline: z.string().trim().max(160).default(""),
+    bio: z.string().trim().max(5000).default(""),
     imageUrl: optionalUrl,
     coverUrl: optionalUrl,
     location: optionalText,
@@ -83,13 +83,8 @@ export const talentSchema = z
     featured: checkbox,
     published: checkbox,
     order,
-  })
-  // Total followers defaults to the sum of the platform counts when left empty.
-  .transform((d) => ({
-    ...d,
-    reach: d.reach || (d.instagramFollowers ?? 0) + (d.youtubeSubscribers ?? 0) + (d.facebookFollowers ?? 0) + (d.xFollowers ?? 0),
-  }))
-;
+  });
+// Total reach (sum of platform counts when left empty) and the consent rule are applied in saveItem.
 
 export const serviceSchema = z.object({
   title: z.string().trim().min(2, "Title is required").max(120),
@@ -245,11 +240,14 @@ const socialUrl = z
   .refine((v) => !v || /^https:\/\//.test(v), "Paste the full link, starting with https://");
 
 const pageHeadingSchema = z.object({
-  eyebrow: z.string().trim().max(80).optional().default(""),
-  title: z.string().trim().max(200).optional().default(""),
-  lede: z.string().trim().max(400).optional().default(""),
-  outro: z.string().trim().max(200).optional().default(""),
+  eyebrow: z.string().trim().max(80, "Page copy: eyebrow must be 80 characters or less").optional().default(""),
+  title: z.string().trim().max(200, "Page copy: title must be 200 characters or less").optional().default(""),
+  lede: z.string().trim().max(400, "Page copy: sub-line must be 400 characters or less").optional().default(""),
+  outro: z.string().trim().max(200, "Page copy: outro must be 200 characters or less").optional().default(""),
 });
+const pageHeadingsSchema = z
+  .object(Object.fromEntries(["home", "talent", "work", "services", "editing", "contact", "blog"].map((k) => [k, pageHeadingSchema.optional()])))
+  .strip();
 
 export const settingsSchema = z.object({
   name: z.string().trim().min(1, "Business name is required").max(60),
@@ -281,12 +279,31 @@ export const settingsSchema = z.object({
     .transform((v) =>
       Array.from(new Set(v.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))).join("\n"),
     ),
-  /** Page headings: submitted as JSON string from the form. */
+  /** Page headings: submitted as JSON string from the form. Unknown pages/fields are dropped, blanks removed. */
   pageHeadings: z
     .string()
+    .max(20_000)
     .optional()
     .default("{}")
-    .transform((v) => { try { return JSON.stringify(JSON.parse(v)); } catch { return "{}"; } }),
+    .transform((v, ctx) => {
+      let json: unknown;
+      try {
+        json = JSON.parse(v);
+      } catch {
+        json = {};
+      }
+      const parsed = pageHeadingsSchema.safeParse(json);
+      if (!parsed.success) {
+        ctx.addIssue({ code: "custom", message: parsed.error.issues[0]?.message ?? "Page copy is too long" });
+        return z.NEVER;
+      }
+      const clean: Record<string, Record<string, string>> = {};
+      for (const [page, fields] of Object.entries(parsed.data)) {
+        const kept = Object.fromEntries(Object.entries(fields ?? {}).filter(([, val]) => val));
+        if (Object.keys(kept).length) clean[page] = kept;
+      }
+      return JSON.stringify(clean);
+    }),
 });
 
 // ---------- Client accounts & bookings ----------

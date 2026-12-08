@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "rea
 import * as THREE from "three";
 import "./three-console";
 import { isLiteDevice, type SceneControls } from "./scene-controls";
+import { useSceneTheme } from "./scene-theme";
 
 export type MorphShape = "sphere" | "torus" | "cube" | "helix" | "wave" | "star" | "play" | "code";
 
@@ -239,7 +240,8 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-function Cloud({ shapes, controls, accent, base, lite, onStage }: {
+function Cloud({ shapes, controls, accent, base, lite, onStage, blending }: {
+  blending: THREE.Blending;
   shapes: MorphShape[];
   controls: MutableRefObject<SceneControls>;
   accent: string;
@@ -364,14 +366,14 @@ function Cloud({ shapes, controls, accent, base, lite, onStage }: {
         fragmentShader={fragmentShader}
         transparent
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
+        blending={blending}
       />
     </points>
     </group>
   );
 }
 
-export default function ParticleMorphScene({ shapes, controls, accent = "#ff5a36", base = "#a8566e", className, onStage }: {
+export default function ParticleMorphScene({ shapes, controls, accent, base, className, onStage }: {
   shapes: MorphShape[];
   controls: MutableRefObject<SceneControls>;
   accent?: string;
@@ -382,6 +384,7 @@ export default function ParticleMorphScene({ shapes, controls, accent = "#ff5a36
   const [visible, setVisible] = useState(true);
   const [lite] = useState(isLiteDevice);
   const wrap = useRef<HTMLDivElement>(null);
+  const theme = useSceneTheme();
 
   useEffect(() => {
     const el = wrap.current;
@@ -405,8 +408,16 @@ export default function ParticleMorphScene({ shapes, controls, accent = "#ff5a36
         eventSource={typeof document !== "undefined" ? document.body : undefined}
         eventPrefix="client"
       >
-        <Cloud shapes={shapes} controls={controls} accent={accent} base={base} lite={lite} onStage={onStage} />
-        <Sparkles count={lite ? 30 : 70} scale={[16, 9, 10]} size={2} speed={0.3} opacity={0.5} color="#ff8a66" />
+        <Cloud
+          shapes={shapes}
+          controls={controls}
+          accent={accent ?? theme.accent}
+          base={base ?? theme.base}
+          lite={lite}
+          onStage={onStage}
+          blending={theme.blending}
+        />
+        <Sparkles count={lite ? 30 : 70} scale={[16, 9, 10]} size={2} speed={0.3} opacity={theme.dark ? 0.5 : 0.75} color={theme.spark} />
       </Canvas>
     </div>
   );

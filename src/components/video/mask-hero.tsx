@@ -39,7 +39,7 @@ export function MaskHero({ reel }: { reel: VideoItem | null }) {
       <h2 id="showreel-title" className="sr-only">
         Our showreel
       </h2>
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-black motion-reduce:relative">
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-bg motion-reduce:relative">
         {reel?.videoUrl && (
           <video
             src={reel.videoUrl}
@@ -52,11 +52,11 @@ export function MaskHero({ reel }: { reel: VideoItem | null }) {
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
-        {/* Black overlay, white letters, multiply: the video only shows through the letters. */}
-        <div data-mask aria-hidden className="absolute inset-0 flex items-center justify-center bg-black mix-blend-multiply">
+        {/* Dark: black overlay + white letters (multiply). Light: page-colour overlay + black letters (screen). Either way the video only shows through the letters. */}
+        <div data-mask aria-hidden className="absolute inset-0 flex items-center justify-center bg-bg mix-blend-screen dark:bg-black dark:mix-blend-multiply">
           <p
             data-mask-text
-            className="text-center font-display text-[clamp(4.5rem,21vw,22rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.06em] text-white will-change-transform [transform-origin:50%_48%]"
+            className="text-center font-display text-[clamp(4.5rem,21vw,22rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.06em] text-black will-change-transform dark:text-white [transform-origin:50%_48%]"
           >
             Edits
             <br />
@@ -64,24 +64,24 @@ export function MaskHero({ reel }: { reel: VideoItem | null }) {
           </p>
         </div>
 
-        <p data-scroll-hint aria-hidden className="absolute inset-x-0 bottom-8 flex items-center justify-center gap-2 text-sm text-white/70 motion-reduce:hidden">
+        <p data-scroll-hint aria-hidden className="absolute inset-x-0 bottom-8 flex items-center justify-center gap-2 text-sm text-fg-muted motion-reduce:hidden">
           Scroll <ArrowDown className="h-4 w-4 animate-bounce" />
         </p>
 
-        <div data-after className="invisible absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,#000_0%,rgb(0_0_0/0.88)_45%,rgb(0_0_0/0.55)_70%,transparent_100%)] px-5 pb-12 pt-56 text-white motion-reduce:visible sm:px-8">
+        <div data-after className="invisible absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,var(--bg)_0%,color-mix(in_oklab,var(--bg)_88%,transparent)_45%,color-mix(in_oklab,var(--bg)_55%,transparent)_70%,transparent_100%)] px-5 pb-12 pt-56 text-fg motion-reduce:visible sm:px-8">
           <div className="mx-auto max-w-7xl">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Video editing</p>
             <p className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-[1] sm:text-6xl">
               Edits that stop the scroll and keep people watching.
             </p>
-            <p className="mt-5 max-w-xl text-lg text-white/75">
+            <p className="mt-5 max-w-xl text-lg text-fg-muted">
               Reels, YouTube, ads, podcast clips and motion graphics, cut for retention and delivered fast.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="#edits" size="lg">
                 Watch our edits
               </ButtonLink>
-              <ButtonLink href="/contact" size="lg" variant="secondary" className="border-white/25 bg-white/10 text-white">
+              <ButtonLink href="/contact" size="lg" variant="secondary">
                 Send us your footage
               </ButtonLink>
             </div>

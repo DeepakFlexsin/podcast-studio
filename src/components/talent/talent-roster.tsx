@@ -5,23 +5,18 @@ import { AnimatePresence, LayoutGroup, MotionConfig, animate, motion, useInView,
 import {
   ArrowUpRight,
   ChevronDown,
-  Eye,
-  Languages,
   MapPin,
-  Play,
   Search,
   Sparkles,
-  TrendingUp,
   Users,
   X,
 } from "lucide-react";
-import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { MediaImage } from "@/components/shared/media-image";
-import { lockScroll } from "@/components/providers/smooth-scroll";
 import { compactNumber } from "@/lib/list";
-import { cn, formatINR } from "@/lib/utils";
-import { toEmbed } from "@/lib/video";
-import { PLATFORMS, PLATFORM_KEYS, handleFromUrl, isLiveVideo, type Channel, type PlatformKey } from "./platforms";
+import { cn } from "@/lib/utils";
+import { PLATFORMS, PLATFORM_KEYS, handleFromUrl, type Channel, type PlatformKey } from "./platforms";
+import { Equalizer } from "@/components/motion/equalizer";
 
 export type RosterTalent = {
   slug: string;
@@ -34,22 +29,16 @@ export type RosterTalent = {
   languages: string | null;
   reach: number;
   featured: boolean;
-  startingPrice: number | null;
   channels: Channel[];
-  engagementRate: number | null;
-  avgViews: number | null;
-  videoUrl: string | null;
-  audience: string | null;
-  offerings: string[];
+  /** Set when follower counts were last pulled live from YouTube / Instagram. */
+  live: boolean;
 };
 
-type SortKey = "featured" | "reach" | "engagement" | "views" | "price";
+type SortKey = "featured" | "reach" | "name";
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "featured", label: "Recommended" },
   { key: "reach", label: "Most followers" },
-  { key: "engagement", label: "Highest engagement" },
-  { key: "views", label: "Most views" },
-  { key: "price", label: "Lowest price" },
+  { key: "name", label: "Name A–Z" },
 ];
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -58,17 +47,15 @@ const followersOn = (t: RosterTalent, p: PlatformKey | "all") =>
   p === "all" ? t.reach : (t.channels.find((c) => c.platform === p)?.followers ?? 0);
 
 /**
- * The whole roster as one list: every row shows where the person posts, how
- * big each audience is, engagement, average views, price and their latest
- * video. Category, platform, sort and search all re-flow the list in place.
+ * The whole roster as one list: every row shows who they are, where they post
+ * and how big each (live-synced) audience is. Category, platform, sort and
+ * search all re-flow the list in place.
  */
 export function TalentRoster({ talent }: { talent: RosterTalent[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [platform, setPlatform] = useState<PlatformKey | "all">("all");
   const [sort, setSort] = useState<SortKey>("featured");
-  const [open, setOpen] = useState<string | null>(null);
-  const [playing, setPlaying] = useState<RosterTalent | null>(null);
   const q = useDeferredValue(query.trim().toLowerCase());
 
   const categories = useMemo(() => ["All", ...Array.from(new Set(talent.map((t) => t.category))).sort()], [talent]);
@@ -87,9 +74,7 @@ export function TalentRoster({ talent }: { talent: RosterTalent[] }) {
     const by: Record<SortKey, ((a: RosterTalent, b: RosterTalent) => number) | null> = {
       featured: null,
       reach: (a, b) => followersOn(b, platform) - followersOn(a, platform),
-      engagement: (a, b) => (b.engagementRate ?? -1) - (a.engagementRate ?? -1),
-      views: (a, b) => (b.avgViews ?? -1) - (a.avgViews ?? -1),
-      price: (a, b) => (a.startingPrice ?? Infinity) - (b.startingPrice ?? Infinity),
+      name: (a, b) => a.name.localeCompare(b.name),
     };
     const cmp = by[sort];
     return cmp ? [...list].sort(cmp) : list;
@@ -211,15 +196,13 @@ export function TalentRoster({ talent }: { talent: RosterTalent[] }) {
       {/* Column labels (desktop). */}
       <div
         aria-hidden
-        className="mt-4 hidden grid-cols-[2.5rem_minmax(0,1.5fr)_minmax(0,1.35fr)_6.5rem_6rem_7rem_6.5rem] items-center gap-5 px-5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-fg-muted xl:grid"
+        className="mt-4 hidden grid-cols-[2.5rem_minmax(0,1.4fr)_minmax(0,1.6fr)_8rem_13rem] items-center gap-5 px-5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-fg-muted xl:grid"
       >
         <span>#</span>
         <span>Talent</span>
-        <span>Platforms &amp; audience</span>
-        <span>Engagement</span>
-        <span>Avg views</span>
-        <span>From</span>
-        <span className="text-right">Video</span>
+        <span>Platforms &amp; followers</span>
+        <span>Total</span>
+        <span className="text-right">Book</span>
       </div>
 
       <motion.ol layout className="mt-3 flex flex-col gap-3">
@@ -230,9 +213,6 @@ export function TalentRoster({ talent }: { talent: RosterTalent[] }) {
               t={t}
               rank={i + 1}
               highlight={platform}
-              expanded={open === t.slug}
-              onToggle={() => setOpen((s) => (s === t.slug ? null : t.slug))}
-              onPlay={() => setPlaying(t)}
             />
           ))}
         </AnimatePresence>
@@ -254,7 +234,6 @@ export function TalentRoster({ talent }: { talent: RosterTalent[] }) {
         </motion.div>
       )}
 
-      <AnimatePresence>{playing && <VideoModal key="video" t={playing} onClose={() => setPlaying(null)} />}</AnimatePresence>
     </div>
     </MotionConfig>
   );
@@ -325,11 +304,6 @@ function RollingNumber({ value, className }: { value: number; className?: string
   );
 }
 
-function engagementTier(er: number) {
-  if (er >= 6) return { label: "Excellent", tone: "text-emerald-500" };
-  if (er >= 3) return { label: "Strong", tone: "text-sky-500" };
-  return { label: "Average", tone: "text-fg-muted" };
-}
 
 /* ------------------------------------------------------------------ */
 
@@ -337,25 +311,16 @@ function RosterRow({
   t,
   rank,
   highlight,
-  expanded,
-  onToggle,
-  onPlay,
 }: {
   t: RosterTalent;
   rank: number;
   highlight: PlatformKey | "all";
-  expanded: boolean;
-  onToggle: () => void;
-  onPlay: () => void;
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
-  const panelId = useId();
-  const live = isLiveVideo(t.videoUrl);
-  const thumb = toEmbed(t.videoUrl)?.thumb;
   const total = t.channels.reduce((n, c) => n + (c.followers ?? 0), 0);
-  const tier = t.engagementRate != null ? engagementTier(t.engagementRate) : null;
+  const followers = total || t.reach;
 
   // Cursor-following glow.
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
@@ -378,13 +343,9 @@ function RosterRow({
       <article
         ref={ref}
         onPointerMove={onPointerMove}
-        onClick={(e) => {
-          if (!(e.target as HTMLElement).closest("a,button")) onToggle();
-        }}
         className={cn(
-          "group/row relative cursor-pointer overflow-hidden rounded-[var(--radius-card)] border bg-bg-elevated transition-[border-color,box-shadow,transform] duration-500 ease-[var(--ease-out-expo)]",
-          "hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-30px_var(--row-accent)]",
-          expanded ? "border-[var(--row-accent)]" : "border-border hover:border-fg/20",
+          "group/row relative overflow-hidden rounded-[var(--radius-card)] border border-border bg-bg-elevated transition-[border-color,box-shadow,transform] duration-500 ease-[var(--ease-out-expo)]",
+          "hover:-translate-y-0.5 hover:border-[var(--row-accent)] hover:shadow-[0_24px_60px_-30px_var(--row-accent)]",
         )}
         style={{ "--row-accent": t.accent } as React.CSSProperties}
       >
@@ -396,7 +357,7 @@ function RosterRow({
           }}
         />
 
-        <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 p-4 sm:p-5 xl:grid-cols-[2.5rem_minmax(0,1.5fr)_minmax(0,1.35fr)_6.5rem_6rem_7rem_6.5rem] xl:gap-5">
+        <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 p-4 sm:p-5 xl:grid-cols-[2.5rem_minmax(0,1.4fr)_minmax(0,1.6fr)_8rem_13rem] xl:gap-5">
           {/* Rank */}
           <span className="hidden font-mono text-sm text-fg-muted transition-colors group-hover/row:text-[var(--row-accent)] xl:block">
             {String(rank).padStart(2, "0")}
@@ -404,7 +365,7 @@ function RosterRow({
 
           {/* Identity */}
           <div className="col-span-2 flex min-w-0 items-center gap-4 xl:col-span-1">
-            <Avatar t={t} live={live} />
+            <Avatar t={t} />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="truncate text-lg font-semibold leading-tight">
@@ -412,6 +373,7 @@ function RosterRow({
                     {t.name}
                   </Link>
                 </h3>
+                <Equalizer when="row" className="opacity-40 transition-opacity duration-300 group-hover/row:opacity-100" />
                 {t.featured && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-accent">
                     <Sparkles className="h-3 w-3" aria-hidden /> Top pick
@@ -451,97 +413,49 @@ function RosterRow({
             )}
           </div>
 
-          {/* Stats: a 3-up strip on mobile, columns on desktop. */}
-          <dl className="col-span-2 grid grid-cols-3 gap-3 rounded-2xl bg-fg/[0.03] p-3 xl:contents">
-            <Stat label="Engagement">
-              {t.engagementRate != null ? (
-                <>
-                  <span className="font-display text-lg font-semibold tabular-nums">{t.engagementRate.toFixed(1)}%</span>
-                  <Meter value={Math.min(t.engagementRate / 10, 1)} inView={inView} color={t.accent} />
-                  <span className={cn("mt-1 block text-[0.65rem] font-semibold uppercase tracking-wider", tier!.tone)}>{tier!.label}</span>
-                </>
-              ) : (
-                <span className="text-sm text-fg-muted">n/a</span>
-              )}
-            </Stat>
-            <Stat label="Avg views">
-              {t.avgViews ? (
-                <span className="inline-flex items-center gap-1 font-display text-lg font-semibold tabular-nums">
-                  <Eye className="h-4 w-4 text-fg-muted" aria-hidden />
-                  {compactNumber(t.avgViews)}
+          {/* Total followers, with a live badge when the numbers are auto-synced. */}
+          <div className="min-w-0">
+            <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-fg-muted xl:sr-only">Total followers</p>
+            {followers > 0 ? (
+              <p className="font-display text-xl font-semibold tabular-nums">
+                <RollingNumber value={followers} />
+              </p>
+            ) : (
+              <p className="text-sm text-fg-muted">On request</p>
+            )}
+            {t.live && (
+              <span className="mt-1 inline-flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-70" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
                 </span>
-              ) : (
-                <span className="text-sm text-fg-muted">n/a</span>
-              )}
-            </Stat>
-            <Stat label="From">
-              <span className={cn("font-display font-semibold tabular-nums", t.startingPrice ? "text-lg" : "text-sm text-fg-muted")}>
-                {t.startingPrice ? formatINR(t.startingPrice) : "On request"}
+                Live
               </span>
-            </Stat>
-          </dl>
+            )}
+          </div>
 
-          {/* Video + expand */}
-          <div className="col-span-2 flex items-center justify-end gap-2 xl:col-span-1">
-            {t.videoUrl ? (
-              <button
-                type="button"
-                onClick={onPlay}
-                aria-label={`Play ${t.name}'s ${live ? "live stream" : "latest video"}`}
-                className="group/play relative flex h-12 items-center overflow-hidden rounded-xl border border-border bg-black text-white"
-              >
-                {thumb ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={thumb} alt="" loading="lazy" className="h-12 w-[4.5rem] object-cover opacity-80 transition-transform duration-700 group-hover/play:scale-110" />
-                ) : (
-                  <span className="h-12 w-12" />
-                )}
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-black transition-transform duration-300 group-hover/play:scale-110">
-                    <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden />
-                  </span>
-                </span>
-                {live && (
-                  <span className="absolute left-1 top-1 rounded bg-red-600 px-1 text-[0.55rem] font-bold leading-4">LIVE</span>
-                )}
-              </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={onToggle}
-              aria-expanded={expanded}
-              aria-controls={panelId}
-              aria-label={expanded ? `Hide details for ${t.name}` : `Show details for ${t.name}`}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-border transition-colors hover:border-[var(--row-accent)]"
+          {/* Actions */}
+          <div className="flex items-center justify-end gap-2">
+            <Link
+              href={`/talent/${t.slug}`}
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold transition-colors hover:border-[var(--row-accent)]"
             >
-              <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ type: "spring", stiffness: 300, damping: 22 }}>
-                <ChevronDown className="h-5 w-5" aria-hidden />
-              </motion.span>
-            </button>
+              Profile <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/row:rotate-45" aria-hidden />
+            </Link>
+            <Link
+              href={`/talent/${t.slug}/book`}
+              className="inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition-shadow hover:shadow-[0_10px_40px_-10px_var(--accent)]"
+            >
+              Book
+            </Link>
           </div>
         </div>
-
-        <AnimatePresence initial={false}>
-          {expanded && (
-            <motion.div
-              id={panelId}
-              key="panel"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="relative overflow-hidden"
-            >
-              <Details t={t} />
-            </motion.div>
-          )}
-        </AnimatePresence>
       </article>
     </motion.li>
   );
 }
 
-function Avatar({ t, live }: { t: RosterTalent; live: boolean }) {
+function Avatar({ t }: { t: RosterTalent }) {
   return (
     <div className="relative h-16 w-16 shrink-0 sm:h-[4.5rem] sm:w-[4.5rem]">
       {/* Rotating gradient ring in the talent's accent colour. */}
@@ -549,6 +463,12 @@ function Avatar({ t, live }: { t: RosterTalent; live: boolean }) {
         aria-hidden
         className="absolute -inset-[3px] rounded-[1.35rem] opacity-60 transition-opacity duration-500 group-hover/row:opacity-100 motion-safe:animate-[spin_6s_linear_infinite]"
         style={{ background: `conic-gradient(from 0deg, ${t.accent}, transparent 40%, ${t.accent} 70%, transparent)` }}
+      />
+      {/* "Speaking" pulse on hover, like the active speaker in a podcast room. */}
+      <span
+        aria-hidden
+        className="absolute -inset-[3px] rounded-[1.35rem] border-2 opacity-0 group-hover/row:motion-safe:animate-[speak_1.4s_ease-out_infinite]"
+        style={{ borderColor: t.accent }}
       />
       <div className="relative h-full w-full overflow-hidden rounded-[1.2rem] border-2 border-bg-elevated bg-bg">
         <MediaImage
@@ -561,11 +481,6 @@ function Avatar({ t, live }: { t: RosterTalent; live: boolean }) {
           imgClassName="transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover/row:scale-110"
         />
       </div>
-      {live && (
-        <span className="absolute -bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[0.55rem] font-bold text-white shadow">
-          <span className="h-1.5 w-1.5 rounded-full bg-white motion-safe:animate-pulse" /> LIVE
-        </span>
-      )}
     </div>
   );
 }
@@ -633,188 +548,8 @@ function SplitBar({ channels, total, inView }: { channels: Channel[]; total: num
   );
 }
 
-function Meter({ value, inView, color }: { value: number; inView: boolean; color: string }) {
-  return (
-    <span aria-hidden className="mt-1 block h-1 w-full max-w-[5rem] overflow-hidden rounded-full bg-fg/10">
-      <motion.span
-        className="block h-full origin-left rounded-full"
-        style={{ background: color, width: `${value * 100}%` }}
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: inView ? 1 : 0 }}
-        transition={{ duration: 1, ease: EASE, delay: 0.4 }}
-      />
-    </span>
-  );
-}
 
-function Stat({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[0.65rem] font-semibold uppercase tracking-wider text-fg-muted xl:sr-only">{label}</dt>
-      <dd className="mt-0.5 xl:mt-0">{children}</dd>
-    </div>
-  );
-}
 
-function Details({ t }: { t: RosterTalent }) {
-  const stagger = { animate: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } } };
-  const item = { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } } };
-  return (
-    <motion.div
-      variants={stagger}
-      initial="initial"
-      animate="animate"
-      className="grid gap-6 border-t border-border px-4 pb-6 pt-5 sm:px-5 lg:grid-cols-[1.2fr_1fr_auto] xl:pl-[4.75rem]"
-    >
-      <motion.div variants={item}>
-        <p className="text-sm leading-relaxed text-fg-muted">{t.headline}</p>
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {t.reach > 0 && (
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="h-4 w-4 text-fg-muted" aria-hidden />
-              <strong className="tabular-nums">{t.reach.toLocaleString("en-IN")}</strong> total reach
-            </span>
-          )}
-          {t.languages && (
-            <span className="inline-flex items-center gap-1.5">
-              <Languages className="h-4 w-4 text-fg-muted" aria-hidden /> {t.languages}
-            </span>
-          )}
-          {t.audience && (
-            <span className="inline-flex items-center gap-1.5">
-              <TrendingUp className="h-4 w-4 text-fg-muted" aria-hidden /> {t.audience}
-            </span>
-          )}
-        </div>
-      </motion.div>
-
-      {t.offerings.length > 0 && (
-        <motion.div variants={item}>
-          <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-fg-muted">Available for</p>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
-            {t.offerings.map((o) => (
-              <li key={o} className="rounded-full border border-border px-3 py-1 text-xs">
-                {o}
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-      )}
-
-      <motion.div variants={item} className="flex flex-wrap items-start gap-2 lg:flex-col lg:items-stretch">
-        <Link
-          href={`/talent/${t.slug}/book`}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition-shadow hover:shadow-[0_10px_40px_-10px_var(--accent)]"
-        >
-          Book now
-        </Link>
-        <Link
-          href={`/talent/${t.slug}`}
-          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border px-5 text-sm font-semibold hover:border-fg/40"
-        >
-          Full profile <ArrowUpRight className="h-4 w-4" aria-hidden />
-        </Link>
-      </motion.div>
-    </motion.div>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 
-function VideoModal({ t, onClose }: { t: RosterTalent; onClose: () => void }) {
-  const embed = toEmbed(t.videoUrl);
-  const closeBtn = useRef<HTMLButtonElement>(null);
-  const dialog = useRef<HTMLDivElement>(null);
-  const live = isLiveVideo(t.videoUrl);
-  const close = useCallback(() => onClose(), [onClose]);
-
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    lockScroll(true);
-    closeBtn.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return close();
-      if (e.key !== "Tab" || !dialog.current) return;
-      // Keep Tab inside the dialog.
-      const f = dialog.current.querySelectorAll<HTMLElement>("a[href], button, iframe");
-      const first = f[0];
-      const last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      lockScroll(false);
-      prev?.focus?.();
-    };
-  }, [close]);
-
-  return (
-    <motion.div
-      ref={dialog}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${t.name}: ${live ? "live stream" : "latest video"}`}
-      data-lenis-prevent
-      className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-8"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1, transition: { duration: 0.3 } }}
-      exit={{ opacity: 0, transition: { duration: 0.18 } }}
-    >
-      <div aria-hidden className="absolute inset-0 bg-black/85 backdrop-blur-xl" onClick={close} />
-      <motion.div
-        initial={{ opacity: 0, scale: 0.92, y: 30 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: 10, transition: { duration: 0.18, ease: "easeIn" } }}
-        transition={{ type: "spring", stiffness: 260, damping: 30 }}
-        className="relative w-full max-w-5xl text-white"
-      >
-        <div className="relative aspect-video overflow-hidden rounded-[1.5rem] bg-black shadow-2xl shadow-black/60">
-          {embed ? (
-            <iframe
-              src={embed.src}
-              title={`${t.name}: ${live ? "live stream" : "latest video"}`}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-              className="absolute inset-0 h-full w-full"
-            />
-          ) : (
-            <a href={t.videoUrl!} target="_blank" rel="noopener noreferrer" className="absolute inset-0 flex items-center justify-center gap-2 text-lg font-semibold">
-              Open video <ArrowUpRight className="h-5 w-5" aria-hidden />
-            </a>
-          )}
-        </div>
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: t.accent }}>
-              {live ? "Live now" : "Latest video"}
-            </p>
-            <h2 className="mt-1 text-2xl font-semibold sm:text-3xl">{t.name}</h2>
-          </div>
-          <Link
-            href={`/talent/${t.slug}/book`}
-            onClick={close}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg"
-          >
-            Book {t.name.split(" ")[0]}
-          </Link>
-        </div>
-      </motion.div>
-      <button
-        ref={closeBtn}
-        type="button"
-        onClick={close}
-        aria-label="Close video"
-        className="fixed right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur hover:bg-white/20"
-      >
-        <X className="h-5 w-5" aria-hidden />
-      </button>
-    </motion.div>
-  );
-}

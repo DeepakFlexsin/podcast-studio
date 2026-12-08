@@ -66,7 +66,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { name, email, phone, city, instagram, youtube, linkedin } = await getSettings();
+  const { name, email, phone, city, instagram, youtube, linkedin, x, facebook } = await getSettings();
 
   const orgSchema = {
     "@context": "https://schema.org",
@@ -77,7 +77,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     ...(email && { email }),
     ...(phone && { telephone: phone }),
     ...(city && { address: { "@type": "PostalAddress", addressLocality: city, addressCountry: "IN" } }),
-    sameAs: [instagram, youtube, linkedin].filter(Boolean),
+    sameAs: [instagram, youtube, linkedin, x, facebook].filter(Boolean),
   };
 
   return (
@@ -91,7 +91,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               "(function(){var d=document.documentElement;d.classList.add('js');try{if(!sessionStorage.getItem('intro-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^\\/admin/.test(location.pathname)){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},6000)}}catch(e){}})()",
           }}
         />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema).replace(/</g, "\\u003c") }} />
       </head>
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>{children}</ThemeProvider>

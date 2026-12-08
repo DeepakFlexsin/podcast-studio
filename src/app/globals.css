@@ -202,3 +202,9 @@ html.js:not(.talent-intro-seen) .talent-intro { display: block; }
 .prose-article table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 .prose-article th, .prose-article td { border-bottom: 1px solid var(--border); padding: 0.7em 0.8em; text-align: left; }
 .prose-article th { font-weight: 600; }
+
+/* Podcast "active speaker" ring pulse (talent roster avatars). */
+@keyframes speak {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.25); }
+}

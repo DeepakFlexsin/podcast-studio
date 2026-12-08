@@ -55,6 +55,46 @@ async function uniqueSlug(model: Model, base: string, excludeId?: string) {
   return `${root}-${Date.now().toString(36)}`;
 }
 
+async function findSlug(model: Model, id: string): Promise<string | undefined> {
+  const args = { where: { id }, select: { slug: true } } as const;
+  const row =
+    model === "talent"
+      ? await db.talent.findUnique(args)
+      : model === "service"
+        ? await db.service.findUnique(args)
+        : model === "work"
+          ? await db.work.findUnique(args)
+          : model === "post"
+            ? await db.post.findUnique(args)
+            : await db.video.findUnique(args);
+  return row?.slug;
+}
+
+const PLATFORM_COUNTS = ["instagramFollowers", "youtubeSubscribers", "facebookFollowers", "xFollowers"] as const;
+
+/**
+ * Talent-only rules that need the saved record:
+ * - a profile can only be published once the talent agreed to be listed;
+ * - total reach defaults to the sum of the platform counts (saved + submitted).
+ */
+async function prepareTalent(data: Record<string, unknown>, id?: string) {
+  const prev = id
+    ? await db.talent.findUnique({
+        where: { id },
+        select: { consent: true, published: true, reach: true, ...Object.fromEntries(PLATFORM_COUNTS.map((k) => [k, true])) },
+      })
+    : null;
+  const merged = { ...prev, ...data } as Record<string, unknown>;
+
+  if (merged.published && !merged.consent) {
+    return { consent: ["Tick this before publishing: the site only shows talent who agreed to be listed."] };
+  }
+
+  const sum = PLATFORM_COUNTS.reduce((n, k) => n + (Number(merged[k]) || 0), 0);
+  if ("reach" in data ? !data.reach : true) data.reach = sum || Number(prev?.reach) || 0;
+  return null;
+}
+
 /** Shared create/update handler for talent, services and work. */
 export async function saveItem(model: Model, _prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
@@ -67,8 +107,26 @@ export async function saveItem(model: Model, _prev: FormState, formData: FormDat
     return { ok: false, message: "Please fix the highlighted fields.", errors: fieldErrors(parsed.error) };
   }
 
-  const data = parsed.data as Record<string, unknown> & { slug?: string };
-  data.slug = await uniqueSlug(model, slugify(data.slug || String(data[nameField])), id);
+  let data = parsed.data as Record<string, unknown> & { slug?: string };
+
+  if (id) {
+    // Only write fields this form actually sent, so an edit never wipes data the
+    // form doesn't show (e.g. a talent's price or a video's "featured" flag).
+    const sent = new Set(formData.keys());
+    data = Object.fromEntries(Object.entries(data).filter(([k]) => sent.has(k)));
+  }
+
+  if (model === "talent") {
+    const errors = await prepareTalent(data, id);
+    if (errors) return { ok: false, message: "Please fix the highlighted fields.", errors };
+  }
+
+  if (id && !data.slug) {
+    // Keep the existing URL when the slug box is left empty on edit.
+    const current = await findSlug(model, id);
+    if (current) data.slug = current;
+  }
+  data.slug = await uniqueSlug(model, slugify(data.slug || String(data[nameField] ?? "")), id);
 
   try {
     if (model === "talent") {

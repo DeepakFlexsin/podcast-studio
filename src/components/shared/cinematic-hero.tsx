@@ -13,6 +13,7 @@ import type { SceneControls } from "@/components/three/scene-controls";
 import type { RingImage } from "@/components/three/image-ring-scene";
 import type { MorphShape } from "@/components/three/particle-morph-scene";
 import { introDelay } from "@/lib/intro";
+import { Equalizer } from "@/components/motion/equalizer";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
@@ -22,7 +23,7 @@ const ParticleMorphScene = dynamic(() => import("@/components/three/particle-mor
 const PortraitTunnelScene = dynamic(() => import("@/components/three/portrait-tunnel-scene"), { ssr: false });
 const LiquidGalleryScene = dynamic(() => import("@/components/three/liquid-gallery-scene"), { ssr: false });
 
-type Linked = { key: string; src: string | null; accent: string; href?: string };
+type Linked = { key: string; src: string | null; accent: string; href?: string; name?: string; category?: string };
 /** Label shown beside the scene for the item/stage currently on screen. */
 type Caption = { title: string; caption?: string; href?: string; accent: string };
 
@@ -53,7 +54,7 @@ function ImageWall({ items }: { items: RingImage[] }) {
   if (!imgs.length) return <GlowOrb />;
   const cols = [0, 1, 2].map((c) => imgs.filter((_, i) => i % 3 === c).concat(imgs.filter((_, i) => i % 3 !== c)).slice(0, 5));
   return (
-    <div aria-hidden className="absolute inset-0 grid grid-cols-3 gap-3 overflow-hidden px-3 opacity-45 [mask-image:linear-gradient(to_bottom,transparent,#000_20%,#000_75%,transparent)]">
+    <div aria-hidden className="absolute inset-0 grid grid-cols-3 gap-3 overflow-hidden px-3 opacity-60 [mask-image:linear-gradient(to_bottom,transparent,#000_20%,#000_75%,transparent)]">
       {cols.map((col, c) => (
         <div key={c} className={`flex flex-col gap-3 ${c % 2 ? "animate-[drift-down_40s_linear_infinite]" : "animate-[drift-up_40s_linear_infinite]"} motion-reduce:animate-none`}>
           {[...col, ...col].map((v, i) => (
@@ -71,8 +72,8 @@ function GlowOrb() {
   return (
     <div aria-hidden className="absolute inset-0 flex items-center justify-center">
       <div className="relative h-[min(70vw,560px)] w-[min(70vw,560px)]">
-        <div className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff8a66,#ff5a36_35%,#3a1410_70%,transparent_72%)] opacity-70 blur-[2px] motion-safe:animate-[orb-breathe_6s_ease-in-out_infinite]" />
-        <div className="absolute inset-0 rounded-full border border-white/10 motion-safe:animate-[spin_28s_linear_infinite]" />
+        <div className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff8a66,#ff5a36_35%,var(--accent-soft)_70%,transparent_72%)] opacity-70 blur-[2px] motion-safe:animate-[orb-breathe_6s_ease-in-out_infinite]" />
+        <div className="absolute inset-0 rounded-full border border-fg/10 motion-safe:animate-[spin_28s_linear_infinite]" />
         <div className="absolute inset-[8%] rounded-full border border-dashed border-accent/30 motion-safe:animate-[spin_40s_linear_infinite_reverse]" />
       </div>
     </div>
@@ -95,7 +96,10 @@ export function CinematicHero({
   visual,
   hint,
   short = false,
+  onAir = false,
 }: {
+  /** Podcast styling: a talking equalizer replaces the eyebrow dot. */
+  onAir?: boolean;
   id: string;
   eyebrow: string;
   title: string;
@@ -175,10 +179,10 @@ export function CinematicHero({
     <section
       ref={root}
       aria-labelledby={id}
-      className={cn("relative bg-black text-white motion-reduce:h-auto", short ? "h-[150vh] md:h-[170vh]" : "h-[190vh] md:h-[230vh]")}
+      className={cn("relative bg-bg text-fg transition-colors duration-500 motion-reduce:h-auto", short ? "h-[150vh] md:h-[170vh]" : "h-[190vh] md:h-[230vh]")}
     >
       <div className="sticky top-0 h-[100svh] overflow-hidden motion-reduce:relative">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_60%,rgb(255_90_54/0.22),transparent_70%)]" />
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_60%,rgb(255_90_54/0.16),transparent_70%)] dark:bg-[radial-gradient(60%_50%_at_50%_60%,rgb(255_90_54/0.22),transparent_70%)]" />
         <div data-hero-intro data-ch-stage className="absolute inset-0">
           {visual.kind === "tunnel" ? (
             use3D ? (
@@ -209,21 +213,28 @@ export function CinematicHero({
             <GlowOrb />
           )}
         </div>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black via-black/70 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black via-black/70 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-bg via-bg/70 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-bg via-bg/70 to-transparent" />
         <div aria-hidden className="grain pointer-events-none absolute inset-0" />
 
         {/* Copy: a flex column, so headline and buttons can never overlap on short phones. */}
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between px-5 pb-8 pt-24 sm:px-8 sm:pb-12 sm:pt-32">
           <div className="mx-auto w-full max-w-7xl">
             <p data-hero-intro data-ch-eyebrow className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> {eyebrow}
+              {onAir ? (
+                <span className="inline-flex items-center gap-1.5 rounded-sm bg-red-500 px-1.5 py-0.5 text-[0.6rem] tracking-[0.2em] text-white shadow-[0_0_14px_rgb(239_68_68/0.6)]">
+                  <Equalizer barClassName="bg-white" className="h-2" /> On air
+                </span>
+              ) : (
+                <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+              )}{" "}
+              {eyebrow}
             </p>
             <h1
               id={id}
               data-hero-intro
               data-ch-title
-              className="mt-4 max-w-5xl font-display text-[clamp(2.15rem,7vw,7rem)] font-semibold leading-[0.95] tracking-tight [perspective:600px] [text-shadow:0_4px_40px_rgb(0_0_0/0.7)] sm:mt-5 sm:leading-[0.92]"
+              className="mt-4 max-w-5xl font-display text-[clamp(2.15rem,7vw,7rem)] font-semibold leading-[0.95] tracking-tight [perspective:600px] [text-shadow:0_2px_30px_rgb(247_245_242/0.9)] dark:[text-shadow:0_4px_40px_rgb(0_0_0/0.7)] sm:mt-5 sm:leading-[0.92]"
             >
               {title}
             </h1>
@@ -232,17 +243,17 @@ export function CinematicHero({
           <div className="pointer-events-auto mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-5 md:flex-row md:items-end md:gap-6">
             <div data-hero-intro data-ch-fade className="max-w-lg">
               {cap && (
-                <p key={activeIdx} className="mb-4 inline-flex animate-[fade-up_0.6s_var(--ease-out-expo)_both] items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs backdrop-blur md:hidden">
-                  <span className="font-mono text-white/50">{capIndex}</span>
+                <p key={activeIdx} className="mb-4 inline-flex animate-[fade-up_0.6s_var(--ease-out-expo)_both] items-center gap-2 rounded-full border border-fg/15 bg-bg/60 px-3 py-1 text-xs backdrop-blur md:hidden">
+                  <span className="font-mono text-fg-muted">{capIndex}</span>
                   <span className="font-medium">{cap.title}</span>
                 </p>
               )}
-              {lede && <p className="text-base text-white/75 sm:text-lg">{lede}</p>}
+              {lede && <p className="text-base text-fg-muted sm:text-lg">{lede}</p>}
               {children && (
                 <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-6 sm:gap-3 max-sm:[&_a]:h-12 max-sm:[&_a]:px-5 max-sm:[&_a]:text-sm">{children}</div>
               )}
             </div>
-            <p data-hero-intro data-ch-fade className="hidden items-center gap-3 text-sm text-white/60 sm:flex">
+            <p data-hero-intro data-ch-fade className="hidden items-center gap-3 text-sm text-fg-muted sm:flex">
               {use3D && hint && (
                 <span className="hidden items-center gap-2 lg:inline-flex">
                   <Hand className="h-4 w-4" aria-hidden /> {hint}
@@ -261,7 +272,7 @@ export function CinematicHero({
             href={cap.href}
             className="absolute right-5 top-1/2 hidden -translate-y-1/2 animate-[caption-in_0.8s_var(--ease-out-expo)_both] text-right sm:right-8 md:block"
           >
-            <span className="block font-mono text-xs text-white/50">
+            <span className="block font-mono text-xs text-fg-muted">
               {capIndex} / {capCount}
             </span>
             <span className="mt-2 block max-w-[18rem] font-display text-2xl font-semibold leading-tight">{cap.title}</span>
@@ -270,14 +281,14 @@ export function CinematicHero({
                 {cap.caption}
               </span>
             )}
-            <span className="mt-4 ml-auto block h-px w-24 bg-white/30" />
+            <span className="mt-4 ml-auto block h-px w-24 bg-fg/30" />
           </a>
         )}
 
         {outro && (
           <p
             data-ch-outro
-            className="invisible pointer-events-none absolute inset-x-0 top-[14%] px-5 text-center font-display text-[clamp(1.9rem,6vw,5.5rem)] font-semibold leading-none [text-shadow:0_4px_40px_rgb(0_0_0/0.8)] motion-reduce:hidden"
+            className="invisible pointer-events-none absolute inset-x-0 top-[14%] px-5 text-center font-display text-[clamp(1.9rem,6vw,5.5rem)] font-semibold leading-none [text-shadow:0_2px_30px_rgb(247_245_242/0.9)] dark:[text-shadow:0_4px_40px_rgb(0_0_0/0.8)] motion-reduce:hidden"
           >
             {outro}
           </p>

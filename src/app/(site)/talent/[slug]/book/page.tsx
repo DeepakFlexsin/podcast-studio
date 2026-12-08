@@ -6,7 +6,6 @@ import { ArrowLeft, BadgeCheck, CalendarCheck, Clock, Mail, MapPin } from "lucid
 import { getTalentBySlug } from "@/lib/data";
 import { requireClient } from "@/lib/client-auth";
 import { compactNumber, toList } from "@/lib/list";
-import { formatINR } from "@/lib/utils";
 import { todayIST } from "@/lib/validation";
 import { Container } from "@/components/ui/container";
 import { MediaImage } from "@/components/shared/media-image";
@@ -84,12 +83,12 @@ async function BookTalent({ params }: { params: Promise<{ slug: string }> }) {
             </div>
             <dl className="grid grid-cols-2 gap-px border-b border-border bg-border text-sm">
               <div className="bg-bg-elevated p-4">
-                <dt className="text-xs text-fg-muted">Reach</dt>
+                <dt className="text-xs text-fg-muted">Followers</dt>
                 <dd className="mt-1 font-semibold tabular-nums">{reach ? compactNumber(reach) : "—"}</dd>
               </div>
               <div className="bg-bg-elevated p-4">
-                <dt className="text-xs text-fg-muted">Starting at</dt>
-                <dd className="mt-1 font-semibold tabular-nums">{t.startingPrice ? formatINR(t.startingPrice) : "On request"}</dd>
+                <dt className="text-xs text-fg-muted">We reply</dt>
+                <dd className="mt-1 font-semibold">Within 24 hours</dd>
               </div>
               {t.location && (
                 <div className="col-span-2 flex items-center gap-2 bg-bg-elevated p-4 text-fg-muted">

@@ -7,6 +7,7 @@ import * as THREE from "three";
 import "./three-console";
 import { isLiteDevice } from "./scene-controls";
 import type { VideoItem } from "@/components/video/types";
+import { Atmosphere, useSceneTheme } from "./scene-theme";
 
 export type RingControls = {
   /** 0 → 1 scroll progress through the hero (written by GSAP). */
@@ -236,6 +237,7 @@ export default function VideoRingScene(props: Props) {
   const [lite] = useState(isLiteDevice);
   const wrap = useRef<HTMLDivElement>(null);
   const { controls } = props;
+  const theme = useSceneTheme();
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -255,12 +257,10 @@ export default function VideoRingScene(props: Props) {
         frameloop={visible ? "always" : "never"}
         camera={{ fov: 34, position: [0, 1.1, 14], near: 0.1, far: 80 }}
         gl={{ antialias: !lite, powerPreference: "high-performance" }}
-        onCreated={({ scene }) => {
-          scene.fog = new THREE.Fog("#000000", 9, 24);
-        }}
       >
+        <Atmosphere color={theme.bg} near={9} far={24} />
         <Ring {...props} />
-        <Sparkles count={lite ? 35 : 90} scale={[18, 9, 18]} size={2.2} speed={0.35} opacity={0.6} color="#ff8a66" />
+        <Sparkles count={lite ? 35 : 90} scale={[18, 9, 18]} size={2.2} speed={0.35} opacity={theme.dark ? 0.6 : 0.8} color={theme.spark} />
       </Canvas>
     </div>
   );

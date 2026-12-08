@@ -8,12 +8,13 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  useInView,
   useVelocity,
   wrap,
 } from "motion/react";
 import { useRef } from "react";
 
-function Row({ words, baseSpeed, outline }: { words: string[]; baseSpeed: number; outline?: boolean }) {
+function Row({ words, baseSpeed, outline, active }: { words: string[]; baseSpeed: number; outline?: boolean; active: boolean }) {
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const { scrollY } = useScroll();
@@ -25,7 +26,9 @@ function Row({ words, baseSpeed, outline }: { words: string[]; baseSpeed: number
   const pos = useTransform(x, (v) => `${wrap(-50, 0, v)}%`);
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    // Skip work while off-screen; clamp delta so a backgrounded tab doesn't jump on return.
+    if (reduce || !active) return;
+    delta = Math.min(delta, 64);
     const f = factor.get();
     if (f < 0) dir.current = -1;
     else if (f > 0) dir.current = 1;
@@ -65,12 +68,14 @@ function Row({ words, baseSpeed, outline }: { words: string[]; baseSpeed: number
  * direction and skew follow how fast (and which way) you scroll.
  */
 export function VelocityMarquee({ top, bottom, label }: { top: string[]; bottom: string[]; label: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const active = useInView(ref, { margin: "200px 0px" });
   return (
-    <section aria-label={label} className="relative overflow-hidden border-y border-border py-10 sm:py-14">
+    <section ref={ref} aria-label={label} className="relative overflow-hidden border-y border-border py-10 sm:py-14">
       <p className="sr-only">{[...top, ...bottom].join(", ")}</p>
       <div aria-hidden className="flex flex-col gap-2 font-display text-[clamp(3rem,9vw,8.5rem)] font-semibold uppercase leading-[0.95] tracking-tight">
-        <Row words={top} baseSpeed={-2} />
-        <Row words={bottom} baseSpeed={2} outline />
+        <Row words={top} baseSpeed={-2} active={active} />
+        <Row words={bottom} baseSpeed={2} outline active={active} />
       </div>
     </section>
   );

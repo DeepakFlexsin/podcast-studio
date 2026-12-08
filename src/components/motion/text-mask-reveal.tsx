@@ -50,14 +50,14 @@ export function TextMaskReveal({ lines, image, accent, label, children, titleId,
       <h2 id={titleId} className="sr-only">
         {title}
       </h2>
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-black motion-reduce:relative">
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-bg motion-reduce:relative">
         <div data-tm-img className="absolute inset-0">
           <MediaImage src={image} alt="" label={label} accent={accent} sizes="100vw" className="absolute inset-0" />
         </div>
-        <div data-tm-mask aria-hidden className="absolute inset-0 flex items-center justify-center bg-black mix-blend-multiply">
+        <div data-tm-mask aria-hidden className="absolute inset-0 flex items-center justify-center bg-bg mix-blend-screen dark:bg-black dark:mix-blend-multiply">
           <p
             data-tm-text
-            className="text-center font-display text-[clamp(4rem,19vw,20rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.06em] text-white will-change-transform [transform-origin:50%_48%]"
+            className="text-center font-display text-[clamp(4rem,19vw,20rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.06em] text-black will-change-transform dark:text-white [transform-origin:50%_48%]"
           >
             {lines.map((l, i) => (
               <span key={i} className="block">
@@ -67,13 +67,13 @@ export function TextMaskReveal({ lines, image, accent, label, children, titleId,
           </p>
         </div>
 
-        <p data-tm-hint aria-hidden className="absolute inset-x-0 bottom-8 flex items-center justify-center gap-2 text-sm text-white/70 motion-reduce:hidden">
+        <p data-tm-hint aria-hidden className="absolute inset-x-0 bottom-8 flex items-center justify-center gap-2 text-sm text-fg-muted motion-reduce:hidden">
           Scroll <ArrowDown className="h-4 w-4 animate-bounce" />
         </p>
 
         <div
           data-tm-after
-          className="invisible absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,#000_0%,rgb(0_0_0/0.88)_45%,rgb(0_0_0/0.55)_70%,transparent_100%)] px-5 pb-12 pt-56 text-white motion-reduce:visible sm:px-8"
+          className="invisible absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,var(--bg)_0%,color-mix(in_oklab,var(--bg)_88%,transparent)_45%,color-mix(in_oklab,var(--bg)_55%,transparent)_70%,transparent_100%)] px-5 pb-12 pt-56 text-fg motion-reduce:visible sm:px-8"
         >
           <div className="mx-auto max-w-7xl">{children}</div>
         </div>

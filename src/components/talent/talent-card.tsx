@@ -3,6 +3,7 @@ import { ArrowUpRight, Users } from "lucide-react";
 import { MediaImage } from "@/components/shared/media-image";
 import { TiltCard } from "@/components/motion/tilt-card";
 import { compactNumber } from "@/lib/list";
+import { Equalizer } from "@/components/motion/equalizer";
 
 export type TalentCardData = {
   slug: string;
@@ -32,7 +33,8 @@ export function TalentCard({ t, priority }: { t: TalentCardData; priority?: bool
           imgClassName="transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover/card:scale-110"
         />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-        <span className="absolute left-4 top-4 rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+        <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+          <Equalizer when="card" barClassName="bg-white" className="h-2.5" />
           {t.category}
         </span>
         <span

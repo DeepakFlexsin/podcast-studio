@@ -47,7 +47,7 @@ export default async function ContactPage() {
           Write to us
         </ButtonLink>
         {wa && (
-          <ButtonLink href={wa} size="lg" variant="secondary" className="border-white/25 bg-white/10 text-white">
+          <ButtonLink href={wa} size="lg" variant="secondary">
             <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp us
           </ButtonLink>
         )}

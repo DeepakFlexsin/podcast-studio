@@ -13,8 +13,94 @@ import * as THREE from "three";
 import "./three-console";
 import { isLiteDevice } from "./scene-controls";
 import type { SceneControls } from "./scene-controls";
+import { Atmosphere, useSceneTheme } from "./scene-theme";
 
-export type TunnelImage = { key: string; src: string | null; accent: string };
+export type TunnelImage = { key: string; src: string | null; accent: string; name?: string; category?: string };
+
+const CARD_W = 600;
+const CARD_H = 800;
+
+/**
+ * Bake a "guest card" texture: cover-cropped photo, bottom gradient with name +
+ * category and a small mic badge. Drawn once per talent on a 2D canvas.
+ * `img` null = no photo (or it failed to load): an accent gradient with initials.
+ */
+function drawCard(img: HTMLImageElement | null, item: TunnelImage) {
+  const c = document.createElement("canvas");
+  c.width = CARD_W;
+  c.height = CARD_H;
+  const ctx = c.getContext("2d")!;
+  if (img) {
+    const a = img.naturalWidth / img.naturalHeight;
+    const t = CARD_W / CARD_H;
+    // Cover-crop, biased toward the top so faces aren't cut off.
+    const sw = a > t ? img.naturalHeight * t : img.naturalWidth;
+    const sh = a > t ? img.naturalHeight : img.naturalWidth / t;
+    const sx = (img.naturalWidth - sw) / 2;
+    const sy = a > t ? 0 : (img.naturalHeight - sh) * 0.25;
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, CARD_W, CARD_H);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
+    g.addColorStop(0, item.accent);
+    g.addColorStop(1, "#1a1418");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+    const initials = (item.name ?? "")
+      .split(/\s+/)
+      .map((w) => w[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.font = "600 200px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(initials, CARD_W / 2, CARD_H * 0.42);
+  }
+  if (item.name) {
+    const shade = ctx.createLinearGradient(0, CARD_H * 0.55, 0, CARD_H);
+    shade.addColorStop(0, "rgba(0,0,0,0)");
+    shade.addColorStop(1, "rgba(0,0,0,0.85)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, CARD_H * 0.55, CARD_W, CARD_H * 0.45);
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#fff";
+    let size = 58;
+    ctx.font = `700 ${size}px system-ui, sans-serif`;
+    while (ctx.measureText(item.name).width > CARD_W - 72 && size > 30) ctx.font = `700 ${(size -= 2)}px system-ui, sans-serif`;
+    ctx.fillText(item.name, 36, CARD_H - 78);
+    if (item.category) {
+      ctx.font = "600 26px system-ui, sans-serif";
+      ctx.fillStyle = item.accent;
+      ctx.fillText(item.category.toUpperCase(), 36, CARD_H - 36);
+    }
+  }
+  // Mic badge (top-right): a podcast guest card.
+  ctx.fillStyle = item.accent;
+  ctx.beginPath();
+  ctx.arc(CARD_W - 64, 64, 30, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#fff";
+  ctx.fillStyle = "#fff";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.roundRect(CARD_W - 72, 44, 16, 26, 8);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(CARD_W - 64, 62, 14, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(CARD_W - 64, 76);
+  ctx.lineTo(CARD_W - 64, 84);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  return tex;
+}
 
 type Props = {
   items: TunnelImage[];
@@ -47,34 +133,37 @@ const fragment = /* glsl */ `
   uniform float uHover;
   uniform float uTime;
   uniform vec2 uMouse;
-  uniform vec2 uRepeat;
-  uniform vec2 uOffset;
-  uniform float uHasMap;
   uniform float uFade;
   varying vec2 vUv;
+
+  // Rounded-rectangle distance (card is 3:4, so scale x to keep corners circular).
+  float roundedBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+  }
+
   void main() {
     vec2 uv = vUv;
     // Liquid ripple rings spreading from the cursor.
     float d = distance(uv, uMouse);
-    uv += normalize(uv - uMouse + 0.0001) * sin(d * 40.0 - uTime * 6.0) * 0.012 * uHover * exp(-d * 4.0);
-    vec2 tuv = uv * uRepeat + uOffset;
+    uv += normalize(uv - uMouse + 0.0001) * sin(d * 40.0 - uTime * 6.0) * 0.01 * uHover * exp(-d * 4.0);
     // Chromatic split grows on hover.
-    float s = 0.006 * uHover;
+    float s = 0.005 * uHover;
     vec3 col = vec3(
-      texture2D(uMap, tuv + vec2(s, 0.0)).r,
-      texture2D(uMap, tuv).g,
-      texture2D(uMap, tuv - vec2(s, 0.0)).b
+      texture2D(uMap, uv + vec2(s, 0.0)).r,
+      texture2D(uMap, uv).g,
+      texture2D(uMap, uv - vec2(s, 0.0)).b
     );
-    vec3 fallback = mix(uAccent, vec3(0.04), uv.y * 0.9 + 0.1);
-    col = mix(fallback, col, uHasMap);
-    // Accent rim glow.
-    vec2 e = min(vUv, 1.0 - vUv);
-    float rim = 1.0 - smoothstep(0.0, 0.05, min(e.x, e.y));
-    col += uAccent * rim * (0.35 + uHover * 0.9);
-    // Desaturate until hovered: the hovered face "comes alive".
-    float g = dot(col, vec3(0.299, 0.587, 0.114));
-    col = mix(vec3(g) * 0.85, col, 0.55 + uHover * 0.45);
-    gl_FragColor = vec4(col, uFade);
+
+    vec2 p = (vUv - 0.5) * vec2(0.75, 1.0);
+    float dist = roundedBox(p, vec2(0.375, 0.5), 0.045);
+    float shape = 1.0 - smoothstep(-0.002, 0.002, dist);
+    // Accent frame that brightens on hover.
+    float frame = smoothstep(-0.014 - uHover * 0.006, -0.008, dist);
+    col = mix(col, uAccent, frame * (0.75 + uHover * 0.25));
+    col *= 0.92 + uHover * 0.12;
+
+    gl_FragColor = vec4(col, shape * uFade);
   }
 `;
 
@@ -93,39 +182,38 @@ function Portrait({ item, index, slot, total, onSelect, travel, depth }: {
   const hovering = useRef(false);
   const mouse = useMemo(() => new THREE.Vector2(0.5, 0.5), []);
 
-  const uniforms = useMemo(() => {
-    const u = {
-      uMap: { value: null as THREE.Texture | null },
+  // Initials card right away; the photo card replaces it once the image has loaded.
+  const placeholder = useMemo(() => drawCard(null, item), [item]);
+  const [photo, setPhoto] = useState<{ src: string; tex: THREE.Texture } | null>(null);
+  useEffect(() => {
+    if (!item.src) return;
+    let cancelled = false;
+    const img = new Image();
+    if (/^https?:/.test(item.src)) img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.onload = () => {
+      if (!cancelled) setPhoto({ src: item.src!, tex: drawCard(img, item) });
+    };
+    img.src = item.src;
+    return () => {
+      cancelled = true;
+    };
+  }, [item]);
+  useEffect(() => () => placeholder.dispose(), [placeholder]);
+  useEffect(() => () => photo?.tex.dispose(), [photo]);
+  const map = photo && photo.src === item.src ? photo.tex : placeholder;
+
+  const uniforms = useMemo(
+    () => ({
+      uMap: { value: map },
       uAccent: { value: new THREE.Color(item.accent) },
       uHover: { value: 0 },
       uTime: { value: 0 },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-      uRepeat: { value: new THREE.Vector2(1, 1) },
-      uOffset: { value: new THREE.Vector2(0, 0) },
-      uHasMap: { value: 0 },
       uFade: { value: 1 },
-    };
-    if (item.src) {
-      const loader = new THREE.TextureLoader();
-      if (/^https?:/.test(item.src)) loader.setCrossOrigin("anonymous");
-      u.uMap.value = loader.load(item.src, (t) => {
-        const img = t.image as { width: number; height: number };
-        const a = img.width / img.height;
-        const target = 3 / 4;
-        if (a > target) {
-          u.uRepeat.value.set(target / a, 1);
-          u.uOffset.value.set((1 - target / a) / 2, 0);
-        } else {
-          u.uRepeat.value.set(1, a / target);
-          u.uOffset.value.set(0, (1 - a / target) / 2);
-        }
-        u.uHasMap.value = 1;
-      });
-    }
-    return u;
-  }, [item.src, item.accent]);
-
-  useEffect(() => () => uniforms.uMap.value?.dispose(), [uniforms]);
+    }),
+    [map, item.accent],
+  );
 
   // Spiral placement: alternate sides, climbing around the tunnel axis.
   const { pos, rotY } = useMemo(() => {
@@ -151,8 +239,8 @@ function Portrait({ item, index, slot, total, onSelect, travel, depth }: {
       // Endless tunnel: portraits that pass the camera recycle to the far end (hidden by fog).
       const d = (((slot * SPACING - travel.current) % depth) + depth) % depth;
       m.position.z = 3.5 - d;
-      // Dissolve as it nears the camera (and fade in from the fog at the far end).
-      if (u) u.uFade.value = (1 - THREE.MathUtils.smoothstep(m.position.z, 0.2, 3.2)) * THREE.MathUtils.smoothstep(-d, -depth, -depth + 3);
+      // Dissolve as it passes the camera, and fade in at the far end of the tunnel.
+      if (u) u.uFade.value = (1 - THREE.MathUtils.smoothstep(m.position.z, 1.2, 3.6)) * THREE.MathUtils.smoothstep(-d, -depth, -depth + 4);
       m.scale.setScalar(1 + hover.current * 0.08);
     }
   });
@@ -179,7 +267,7 @@ function Portrait({ item, index, slot, total, onSelect, travel, depth }: {
         onSelect?.(index % total);
       }}
     >
-      <planeGeometry args={[1.8, 2.4, 24, 24]} />
+      <planeGeometry args={[1.95, 2.6, 24, 24]} />
       <shaderMaterial ref={mat} uniforms={uniforms} vertexShader={vertex} fragmentShader={fragment} side={THREE.DoubleSide} transparent depthWrite={false} />
     </mesh>
   );
@@ -232,6 +320,7 @@ export default function PortraitTunnelScene(props: Props) {
   const [lite] = useState(isLiteDevice);
   const wrap = useRef<HTMLDivElement>(null);
   const { controls } = props;
+  const theme = useSceneTheme();
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -251,13 +340,10 @@ export default function PortraitTunnelScene(props: Props) {
         frameloop={visible ? "always" : "never"}
         camera={{ fov: 55, position: [0, 0, 6], near: 0.1, far: 40 }}
         gl={{ antialias: !lite, powerPreference: "high-performance" }}
-        onCreated={({ scene }) => {
-          scene.background = new THREE.Color("#000000");
-          scene.fog = new THREE.Fog("#000000", 4, 22);
-        }}
       >
+        <Atmosphere color={theme.bg} near={4} far={22} background />
         <Tunnel {...props} />
-        <Sparkles count={lite ? 60 : 160} scale={[10, 8, 60]} position={[0, 0, -25]} size={2.4} speed={0.4} opacity={0.7} color="#ff8a66" />
+        <Sparkles count={lite ? 60 : 160} scale={[10, 8, 60]} position={[0, 0, -25]} size={2.4} speed={0.4} opacity={theme.dark ? 0.7 : 0.85} color={theme.spark} />
       </Canvas>
     </div>
   );
