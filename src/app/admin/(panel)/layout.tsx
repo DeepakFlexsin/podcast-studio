@@ -24,7 +24,9 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="lg:flex">
       {/* Mobile top bar + drawer */}
-      <MobileHeader name={name} />
+      <Suspense fallback={null}>
+        <MobileHeader name={name} />
+      </Suspense>
 
       {/* Desktop sidebar */}
       <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:gap-8 lg:border-r lg:border-border lg:px-4 lg:py-6">
