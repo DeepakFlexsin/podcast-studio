@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { getSettings } from "@/lib/settings";
@@ -80,12 +81,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   };
 
   return (
-    <html lang="en-IN" className={`${display.variable} ${body.variable} dark antialiased`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${display.variable} ${body.variable} antialiased`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{
+        <Script
+          id="init-classes"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
             __html:
               "(function(){var d=document.documentElement;d.classList.add('js');try{if(!sessionStorage.getItem('intro-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^\\/admin/.test(location.pathname)){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},6000)}}catch(e){}})()",
-          }} />
+          }}
+        />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }} />
       </head>
       <body className="flex min-h-screen flex-col">

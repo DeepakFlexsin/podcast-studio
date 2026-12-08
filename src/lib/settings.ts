@@ -20,7 +20,7 @@ export async function getSettings(): Promise<SiteSettings> {
   const scalarKeys = Object.keys(DEFAULT_SETTINGS).filter((k) => k !== "pageHeadings") as (keyof Omit<SiteSettings, "pageHeadings">)[];
   const pick = Object.fromEntries(scalarKeys.map((k) => [k, row[k as keyof typeof row]])) as Omit<SiteSettings, "pageHeadings">;
   let pageHeadings = DEFAULT_SETTINGS.pageHeadings;
-  try { pageHeadings = JSON.parse((row as unknown as Record<string, string>).pageHeadings || "{}"); } catch { /* keep default */ }
+  try { pageHeadings = JSON.parse(row.pageHeadings || "{}"); } catch { /* keep default */ }
   return { ...pick, name: pick.name.trim() || DEFAULT_SETTINGS.name, pageHeadings };
 }
 
