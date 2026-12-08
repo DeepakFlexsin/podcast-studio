@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const s = await getSettings();
+  const h = s.pageHeadings.contact ?? {};
   const wa = waLink(s, "Hi! I'd like to discuss a project.");
   const channels = [
     wa && { Icon: MessageCircle, label: "WhatsApp", value: "Fastest reply", href: wa },
@@ -29,14 +30,16 @@ export default async function ContactPage() {
       <CinematicHero
         id="contact-title"
         short
-        eyebrow="Contact"
-        title="Let's make something people remember."
-        lede="Booking a celebrity, launching a campaign or building an app? We'll come back with a plan and a quote within 24 hours."
+        eyebrow={h.eyebrow || "Contact"}
+        title={h.title || "Let's make something people remember."}
+        lede={h.lede || "Booking a celebrity, launching a campaign or building an app? We'll come back with a plan and a quote within 24 hours."}
         hint="Move your cursor through the signal"
         outro={
-          <>
-            Say hello. <span className="text-accent">We&apos;re listening.</span>
-          </>
+          h.outro ? <>{h.outro}</> : (
+            <>
+              Say hello. <span className="text-accent">We&apos;re listening.</span>
+            </>
+          )
         }
         visual={{ kind: "morph", shapes: ["wave", "sphere"] }}
       >

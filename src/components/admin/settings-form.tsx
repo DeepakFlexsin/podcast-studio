@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { CheckCircle2, CircleAlert, Loader2, MailCheck, Send, X } from "lucide-react";
 import { saveSettings, sendTestEmailAction } from "@/app/actions/admin";
-import type { SiteSettings } from "@/lib/site-settings";
+import type { PageHeadings, SiteSettings } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
 import { AdminForm, Section, TextAreaField, TextField } from "./admin-form";
 
@@ -55,7 +55,65 @@ export function SettingsForm({
         <TextField name="x" label="X (Twitter)" defaultValue={s.x} type="url" />
         <TextField name="facebook" label="Facebook" defaultValue={s.facebook} type="url" />
       </Section>
+
+      <PageCopySection headings={s.pageHeadings} />
     </AdminForm>
+  );
+}
+
+const PAGE_COPY_PAGES: { key: keyof PageHeadings; label: string; placeholders: { eyebrow: string; title: string; lede: string; outro: string } }[] = [
+  { key: "home", label: "Home", placeholders: { eyebrow: "Welcome", title: "Your headline here", lede: "A short intro sentence.", outro: "Your closing line." } },
+  { key: "talent", label: "Talent", placeholders: { eyebrow: "Talent roster", title: "Famous faces for your next big moment.", lede: "Actors, athletes, musicians and creators.", outro: "Their audience." } },
+  { key: "work", label: "Work", placeholders: { eyebrow: "Selected work", title: "Campaigns people talked about.", lede: "From celebrity-led launches to apps.", outro: "Results, not slides." } },
+  { key: "services", label: "Services", placeholders: { eyebrow: "Services", title: "Fame. Edits. Code.", lede: "Three crafts under one roof.", outro: "One team." } },
+  { key: "editing", label: "Editing", placeholders: { eyebrow: "Video editing", title: "Edits that hit.", lede: "Reels, YouTube, ads and motion graphics.", outro: "" } },
+  { key: "contact", label: "Contact", placeholders: { eyebrow: "Contact", title: "Let's make something people remember.", lede: "We'll come back with a plan within 24 hours.", outro: "We're listening." } },
+  { key: "blog", label: "Blog", placeholders: { eyebrow: "The journal", title: "Ideas that travel.", lede: "Playbooks on influencer marketing and video.", outro: "" } },
+];
+
+function PageCopySection({ headings }: { headings: PageHeadings }) {
+  const [data, setData] = useState<PageHeadings>(headings);
+  const set = (page: keyof PageHeadings, field: string, val: string) =>
+    setData((prev) => ({ ...prev, [page]: { ...prev[page], [field]: val } }));
+
+  return (
+    <fieldset className="rounded-3xl border border-border bg-bg-elevated p-6 sm:p-8">
+      <legend className="sr-only">Page copy</legend>
+      <h2 className="font-sans text-lg font-semibold tracking-normal">Page copy</h2>
+      <p className="mt-1 text-sm text-fg-muted">Hero eyebrow, headline, sub-line and outro for each public page. Leave blank to keep the default text.</p>
+      <input type="hidden" name="pageHeadings" value={JSON.stringify(data)} />
+      <div className="mt-6 space-y-8">
+        {PAGE_COPY_PAGES.map(({ key, label, placeholders }) => (
+          <div key={key}>
+            <p className="mb-3 text-sm font-semibold text-fg">{label}</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {(["eyebrow", "title", "lede", "outro"] as const).map((field) => (
+                <div key={field} className={field === "lede" ? "sm:col-span-2" : ""}>
+                  <label className="mb-1.5 block text-xs font-medium capitalize text-fg-muted">{field}</label>
+                  {field === "lede" ? (
+                    <textarea
+                      rows={2}
+                      value={data[key]?.[field] ?? ""}
+                      onChange={(e) => set(key, field, e.target.value)}
+                      placeholder={placeholders[field]}
+                      className="w-full resize-none rounded-2xl border border-border bg-bg px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15"
+                    />
+                  ) : (
+                    <input
+                      type="text"
+                      value={data[key]?.[field] ?? ""}
+                      onChange={(e) => set(key, field, e.target.value)}
+                      placeholder={placeholders[field]}
+                      className="w-full rounded-2xl border border-border bg-bg px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

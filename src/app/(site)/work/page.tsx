@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Briefcase, CalendarDays, Layers, Trophy } from "lucide-react";
 import { getPublishedWork } from "@/lib/data";
+import { getSettings } from "@/lib/settings";
 import { toMetrics } from "@/lib/list";
 import { CinematicHero } from "@/components/shared/cinematic-hero";
 import { VelocityMarquee } from "@/components/motion/velocity-marquee";
@@ -19,7 +20,8 @@ export const metadata: Metadata = {
 };
 
 export default async function WorkPage() {
-  const works = await getPublishedWork();
+  const [works, { pageHeadings }] = await Promise.all([getPublishedWork(), getSettings()]);
+  const h = pageHeadings.work ?? {};
   const featured = works.filter((w) => w.featured);
   const card = ({ slug, title, client, category, year, summary, coverUrl, accent }: (typeof works)[number]) => ({
     slug,
@@ -48,14 +50,16 @@ export default async function WorkPage() {
     <>
       <CinematicHero
         id="work-title"
-        eyebrow="Selected work"
-        title="Campaigns people talked about. Products people use."
-        lede="From celebrity-led launches to apps handling thousands of orders a day."
+        eyebrow={h.eyebrow || "Selected work"}
+        title={h.title || "Campaigns people talked about. Products people use."}
+        lede={h.lede || "From celebrity-led launches to apps handling thousands of orders a day."}
         hint="Scroll to melt through our projects"
         outro={
-          <>
-            Results, <span className="text-accent">not slides.</span>
-          </>
+          h.outro ? <>{h.outro}</> : (
+            <>
+              Results, <span className="text-accent">not slides.</span>
+            </>
+          )
         }
         visual={{
           kind: "liquid",

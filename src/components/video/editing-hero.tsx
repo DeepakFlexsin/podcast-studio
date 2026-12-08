@@ -54,7 +54,7 @@ function PosterWall({ items }: { items: VideoItem[] }) {
  * Drag to spin, click a panel to watch; scrolling (GSAP ScrollTrigger)
  * spins the ring and pushes the camera in while the headline breaks apart.
  */
-export function EditingHero({ videos }: { videos: VideoItem[] }) {
+export function EditingHero({ videos, eyebrow, title, lede }: { videos: VideoItem[]; eyebrow?: string; title?: string; lede?: string }) {
   const root = useRef<HTMLElement>(null);
   const controls = useRef<RingControls>({ progress: 0, active: true });
   const [use3D, setUse3D] = useState(false);
@@ -116,7 +116,7 @@ export function EditingHero({ videos }: { videos: VideoItem[] }) {
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between px-5 pb-8 pt-24 sm:px-8 sm:pb-12 sm:pt-32">
           <div className="mx-auto w-full max-w-7xl">
             <p data-hero-intro data-eh-eyebrow className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> Video editing studio
+              <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> {eyebrow || "Video editing studio"}
             </p>
             <h1
               id="editing-title"
@@ -124,13 +124,13 @@ export function EditingHero({ videos }: { videos: VideoItem[] }) {
               data-eh-title
               className="mt-4 max-w-5xl font-display text-[clamp(2.3rem,7vw,7rem)] font-semibold leading-[0.92] tracking-tight [perspective:600px] [text-shadow:0_4px_40px_rgb(0_0_0/0.7)]"
             >
-              Edits people can&apos;t scroll past.
+              {title || "Edits people can\u2019t scroll past."}
             </h1>
           </div>
 
           <div className="pointer-events-auto mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-5 md:flex-row md:items-end md:gap-6">
             <div data-hero-intro data-eh-fade className="max-w-md">
-              <p className="text-base text-white/75 sm:text-lg">Reels, YouTube, ads, podcast clips and motion graphics, cut for retention.</p>
+              <p className="text-base text-white/75 sm:text-lg">{lede || "Reels, YouTube, ads, podcast clips and motion graphics, cut for retention."}</p>
               <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-6 sm:gap-3 max-sm:[&_a]:h-12 max-sm:[&_a]:px-5 max-sm:[&_a]:text-sm">
                 <ButtonLink href="#edits" size="lg">
                   Watch our edits

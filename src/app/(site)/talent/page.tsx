@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Clock, Layers, Sparkles, Users } from "lucide-react";
 import { getPublishedTalent } from "@/lib/data";
+import { getSettings } from "@/lib/settings";
 import { CinematicHero } from "@/components/shared/cinematic-hero";
 import { VelocityMarquee } from "@/components/motion/velocity-marquee";
 import { StatsStrip, compactStat, type Stat } from "@/components/shared/stats-strip";
@@ -21,7 +22,8 @@ export const metadata: Metadata = {
 };
 
 export default async function TalentPage() {
-  const talent = await getPublishedTalent();
+  const [talent, { pageHeadings }] = await Promise.all([getPublishedTalent(), getSettings()]);
+  const h = pageHeadings.talent ?? {};
   const roster: RosterTalent[] = talent.map((t) => ({
     slug: t.slug,
     name: t.name,
@@ -68,14 +70,16 @@ export default async function TalentPage() {
       )}
       <CinematicHero
         id="talent-title"
-        eyebrow="Talent roster"
-        title="Famous faces for your next big moment."
-        lede="Actors, athletes, musicians and creators, ready for brand promotions, launches, events and collaborations."
+        eyebrow={h.eyebrow || "Talent roster"}
+        title={h.title || "Famous faces for your next big moment."}
+        lede={h.lede || "Actors, athletes, musicians and creators, ready for brand promotions, launches, events and collaborations."}
         hint="Hover a face · click to meet them"
         outro={
-          <>
-            Your brand. <span className="text-accent">Their audience.</span>
-          </>
+          h.outro ? <>{h.outro}</> : (
+            <>
+              Your brand. <span className="text-accent">Their audience.</span>
+            </>
+          )
         }
         visual={{
           kind: "tunnel",

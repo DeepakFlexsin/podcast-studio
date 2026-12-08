@@ -244,6 +244,13 @@ const socialUrl = z
   .default("")
   .refine((v) => !v || /^https:\/\//.test(v), "Paste the full link, starting with https://");
 
+const pageHeadingSchema = z.object({
+  eyebrow: z.string().trim().max(80).optional().default(""),
+  title: z.string().trim().max(200).optional().default(""),
+  lede: z.string().trim().max(400).optional().default(""),
+  outro: z.string().trim().max(200).optional().default(""),
+});
+
 export const settingsSchema = z.object({
   name: z.string().trim().min(1, "Business name is required").max(60),
   tagline: text(220),
@@ -274,6 +281,12 @@ export const settingsSchema = z.object({
     .transform((v) =>
       Array.from(new Set(v.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))).join("\n"),
     ),
+  /** Page headings: submitted as JSON string from the form. */
+  pageHeadings: z
+    .string()
+    .optional()
+    .default("{}")
+    .transform((v) => { try { return JSON.stringify(JSON.parse(v)); } catch { return "{}"; } }),
 });
 
 // ---------- Client accounts & bookings ----------

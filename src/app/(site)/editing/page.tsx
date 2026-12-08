@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Clock, Eye, Film, Wand2 } from "lucide-react";
 import { getPublishedServices, getPublishedVideos } from "@/lib/data";
+import { getSettings } from "@/lib/settings";
 import { toVideoItem } from "@/lib/video-public";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -24,7 +25,8 @@ export const metadata: Metadata = {
 };
 
 export default async function EditingPage() {
-  const [rows, services] = await Promise.all([getPublishedVideos(), getPublishedServices()]);
+  const [rows, services, { pageHeadings }] = await Promise.all([getPublishedVideos(), getPublishedServices(), getSettings()]);
+  const h = pageHeadings.editing ?? {};
   const videos = rows.map(toVideoItem);
   const reel = videos.find((v) => v.format === "horizontal" && v.videoUrl) ?? videos.find((v) => v.videoUrl) ?? null;
   const vertical = videos.filter((v) => v.format === "vertical");
@@ -42,7 +44,7 @@ export default async function EditingPage() {
 
   return (
     <VideoLightboxProvider>
-      <EditingHero videos={videos} />
+      <EditingHero videos={videos} eyebrow={h.eyebrow} title={h.title} lede={h.lede} />
 
       <section aria-label="Editing in numbers" className="border-b border-border py-14">
         <Container>

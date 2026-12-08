@@ -185,6 +185,8 @@ model Setting {
   facebook  String   @default("")
   /// Who receives new-enquiry emails: comma/newline-separated. Server-only, never sent to the browser.
   notifyEmails String @default("")
+  /// JSON: per-page hero copy { home, talent, work, services, editing, contact, blog } each { eyebrow, title, lede, outro }
+  pageHeadings String @default("{}")
   updatedAt DateTime @updatedAt
 }
 

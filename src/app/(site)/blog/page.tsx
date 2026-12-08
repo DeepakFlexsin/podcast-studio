@@ -24,7 +24,9 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogPage() {
-  const [posts, { name }] = await Promise.all([getPublishedPosts(), getSettings()]);
+  const [posts, settings] = await Promise.all([getPublishedPosts(), getSettings()]);
+  const { name, pageHeadings } = settings;
+  const h = pageHeadings.blog ?? {};
   const cards = posts.map((p) => ({
     slug: p.slug,
     title: p.title,
@@ -63,18 +65,26 @@ export default async function BlogPage() {
           <SplitHeading
             as="h1"
             onLoad
-            eyebrow="The journal"
+            eyebrow={h.eyebrow || "The journal"}
             className="font-display text-[clamp(2.5rem,7vw,6rem)] font-semibold leading-[0.95] tracking-tight"
             lede={
-              <>
-                Playbooks on influencer &amp; celebrity marketing, creator pricing, scroll-stopping video and building digital products.{" "}
-                <a href="/blog/rss.xml" className="inline-flex items-center gap-1 whitespace-nowrap text-accent hover:underline">
-                  <Rss className="h-4 w-4" aria-hidden /> RSS
-                </a>
-              </>
+              h.lede ? (
+                <>{h.lede}{" "}
+                  <a href="/blog/rss.xml" className="inline-flex items-center gap-1 whitespace-nowrap text-accent hover:underline">
+                    <Rss className="h-4 w-4" aria-hidden /> RSS
+                  </a>
+                </>
+              ) : (
+                <>
+                  Playbooks on influencer &amp; celebrity marketing, creator pricing, scroll-stopping video and building digital products.{" "}
+                  <a href="/blog/rss.xml" className="inline-flex items-center gap-1 whitespace-nowrap text-accent hover:underline">
+                    <Rss className="h-4 w-4" aria-hidden /> RSS
+                  </a>
+                </>
+              )
             }
           >
-            Ideas that travel.
+            {h.title || "Ideas that travel."}
           </SplitHeading>
         </Container>
       </section>

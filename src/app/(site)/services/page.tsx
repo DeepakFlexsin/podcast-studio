@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Boxes, Clock, Code2, Layers } from "lucide-react";
 import { getPublishedServices } from "@/lib/data";
+import { getSettings } from "@/lib/settings";
 import { toList } from "@/lib/list";
 import { categoryLabels, type Category } from "@/config/categories";
 import { CinematicHero } from "@/components/shared/cinematic-hero";
@@ -28,7 +29,8 @@ const blurbs: Record<Category, string> = {
 };
 
 export default async function ServicesPage() {
-  const services = await getPublishedServices();
+  const [services, { pageHeadings }] = await Promise.all([getPublishedServices(), getSettings()]);
+  const h = pageHeadings.services ?? {};
   const groups = (Object.keys(categoryLabels) as Category[])
     .map((cat) => ({ cat, items: services.filter((s) => s.category === cat) }))
     .filter((g) => g.items.length);
@@ -45,14 +47,16 @@ export default async function ServicesPage() {
     <>
       <CinematicHero
         id="services-title"
-        eyebrow="Services"
-        title="Fame for your brand. Edits that hit. Code that scales."
-        lede="Three crafts under one roof: celebrity and creator partnerships, video editing, and software that scales."
+        eyebrow={h.eyebrow || "Services"}
+        title={h.title || "Fame for your brand. Edits that hit. Code that scales."}
+        lede={h.lede || "Three crafts under one roof: celebrity and creator partnerships, video editing, and software that scales."}
         hint="Scroll to morph through our crafts"
         outro={
-          <>
-            Three crafts. <span className="text-accent">One team.</span>
-          </>
+          h.outro ? <>{h.outro}</> : (
+            <>
+              Three crafts. <span className="text-accent">One team.</span>
+            </>
+          )
         }
         visual={{
           kind: "morph",

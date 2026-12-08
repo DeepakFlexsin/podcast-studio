@@ -1,3 +1,21 @@
+/** Per-page hero copy editable in /admin/settings. */
+export type PageHeading = {
+  eyebrow?: string;
+  title?: string;
+  lede?: string;
+  outro?: string;
+};
+
+export type PageHeadings = {
+  home?: PageHeading;
+  talent?: PageHeading;
+  work?: PageHeading;
+  services?: PageHeading;
+  editing?: PageHeading;
+  contact?: PageHeading;
+  blog?: PageHeading;
+};
+
 /** Business details editable in /admin/settings. Safe to import on the client. */
 export type SiteSettings = {
   name: string;
@@ -12,6 +30,7 @@ export type SiteSettings = {
   linkedin: string;
   x: string;
   facebook: string;
+  pageHeadings: PageHeadings;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -27,6 +46,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   linkedin: "",
   x: "",
   facebook: "",
+  pageHeadings: {},
 };
 
 /** wa.me link, or null when no WhatsApp number is set. */
