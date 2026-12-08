@@ -120,7 +120,7 @@ export async function deleteItem(model: Model, id: string) {
 }
 
 /** Quick publish/unpublish or feature toggle from list pages. */
-export async function toggleFlag(model: Model, id: string, flag: "published" | "featured", value: boolean) {
+export async function toggleFlag(model: Model, id: string, flag: "published" | "featured", value: boolean): Promise<{ ok: boolean; message?: string }> {
   await requireAdmin();
   if (model === "talent") {
     await db.talent.update({ where: { id }, data: { [flag]: value } });
