@@ -6,7 +6,7 @@ export function introDelay(base = 0.15) {
   if (typeof document === "undefined") return base;
   const c = document.documentElement.classList;
   const curtain = c.contains("intro") ? 2.6 : 0;
-  // Page openers start as the curtain opens (1.9s) and hand over after ~2.4s.
-  const page = c.contains("page-intro") ? (curtain ? 1.9 : 0) + 2.4 : 0;
+  // Page openers start as the curtain opens (1.9s) and hand over after ~3.5s (talent podcast opener).
+  const page = c.contains("page-intro") ? (curtain ? 1.9 : 0) + 3.5 : 0;
   return Math.max(curtain, page) || base;
 }

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CalendarCheck, Eye, Globe, Images, Languages, MapPin, PlaySquare, Users } from "lucide-react";
+import { ArrowLeft, CalendarCheck, Globe, Languages, MapPin, Users } from "lucide-react";
 import { getTalentBySlug, slugParams } from "@/lib/data";
-import { compactNumber, toList } from "@/lib/list";
-import { formatINR } from "@/lib/utils";
+import { compactNumber } from "@/lib/list";
 import { siteConfig } from "@/config/site";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
@@ -24,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/talent/[slug]">):
   if (!t) return { title: "Talent not found" };
   return {
     title: `Book ${t.name} for Brand Promotions & Events`,
-    description: `${t.headline}. Enquire about booking ${t.name} (${t.category}) for brand promotions, appearances and collaborations.`,
+    description: `${t.headline.replace(/[.!?]\s*$/, "")}. Enquire about booking ${t.name} (${t.category}) for brand promotions, appearances and collaborations.`,
     alternates: { canonical: `/talent/${t.slug}` },
     openGraph: { images: t.imageUrl ? [t.imageUrl] : undefined },
   };
@@ -35,7 +34,6 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
   const t = await getTalentBySlug(slug);
   if (!t) notFound();
 
-  const offerings = toList(t.offerings);
   const socials = [
     t.instagram && { href: t.instagram, label: "Instagram", Icon: InstagramIcon },
     t.youtube && { href: t.youtube, label: "YouTube", Icon: YoutubeIcon },
@@ -44,12 +42,12 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
     t.website && { href: t.website, label: "Website", Icon: Globe },
   ].filter(Boolean) as { href: string; label: string; Icon: typeof Globe }[];
 
+  // Only follower counts: YouTube / Instagram are kept live by the stats sync.
   const liveStats = [
-    t.youtubeSubscribers != null && { label: "YouTube subscribers", value: t.youtubeSubscribers, Icon: YoutubeIcon },
     t.instagramFollowers != null && { label: "Instagram followers", value: t.instagramFollowers, Icon: InstagramIcon },
-    t.youtubeVideos != null && { label: "YouTube videos", value: t.youtubeVideos, Icon: PlaySquare },
-    t.youtubeViews != null && { label: "Total views", value: Number(t.youtubeViews), Icon: Eye },
-    t.instagramPosts != null && { label: "Instagram posts", value: t.instagramPosts, Icon: Images },
+    t.youtubeSubscribers != null && { label: "YouTube subscribers", value: t.youtubeSubscribers, Icon: YoutubeIcon },
+    t.facebookFollowers != null && { label: "Facebook followers", value: t.facebookFollowers, Icon: FacebookIcon },
+    t.xFollowers != null && { label: "X followers", value: t.xFollowers, Icon: XIcon },
   ].filter(Boolean) as { label: string; value: number; Icon: typeof Globe }[];
 
   const jsonLd = {
@@ -96,7 +94,7 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
                   {t.reach > 0 && (
                     <div className="rounded-2xl border border-border p-4">
                       <dt className="flex items-center gap-1.5 text-xs text-fg-muted">
-                        <Users className="h-3.5 w-3.5" aria-hidden /> Reach
+                        <Users className="h-3.5 w-3.5" aria-hidden /> Total followers
                       </dt>
                       <dd className="mt-1 font-display text-2xl font-semibold">{compactNumber(t.reach)}</dd>
                     </div>
@@ -109,12 +107,6 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
                       <dd className="mt-1 font-display text-2xl font-semibold">{t.location}</dd>
                     </div>
                   )}
-                  {t.startingPrice ? (
-                    <div className="rounded-2xl border border-border p-4">
-                      <dt className="text-xs text-fg-muted">Starting from</dt>
-                      <dd className="mt-1 font-display text-2xl font-semibold">{formatINR(t.startingPrice)}</dd>
-                    </div>
-                  ) : null}
                 </dl>
               </StaggerItem>
 
@@ -131,7 +123,8 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
                     ))}
                   </dl>
                   {t.statsSyncedAt && (
-                    <p className="mt-2 text-xs text-fg-muted">
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-fg-muted">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
                       Live from YouTube / Instagram · updated{" "}
                       {t.statsSyncedAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}
                     </p>
@@ -166,9 +159,11 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
           <Reveal className="lg:col-span-7">
             <h2 className="text-3xl font-semibold sm:text-4xl">About {t.name.split(" ")[0]}</h2>
             <div className="mt-6 space-y-4 text-lg leading-relaxed text-fg-muted">
-              {t.bio.split(/\n{2,}/).map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
+              {(t.bio.trim() || `${t.name} is a ${t.category.toLowerCase()} available for brand promotions, appearances and collaborations. Send an enquiry and we'll share availability and rates.`)
+                .split(/\n{2,}/)
+                .map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
             </div>
             {t.languages && (
               <p className="mt-8 inline-flex items-center gap-2 text-sm text-fg-muted">
@@ -176,19 +171,6 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
               </p>
             )}
           </Reveal>
-          {offerings.length > 0 && (
-            <Reveal delay={0.1} className="lg:col-span-5">
-              <h2 className="text-3xl font-semibold sm:text-4xl">Available for</h2>
-              <ul className="mt-6 divide-y divide-border border-y border-border">
-                {offerings.map((o, i) => (
-                  <li key={o} className="group flex items-center justify-between py-4 text-lg">
-                    <span className="transition-transform duration-300 group-hover:translate-x-2">{o}</span>
-                    <span className="font-mono text-xs text-fg-muted">{String(i + 1).padStart(2, "0")}</span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          )}
         </Container>
       </section>
 
@@ -229,7 +211,6 @@ export default async function TalentProfilePage({ params }: PageProps<"/talent/[
               <EnquiryForm
                 type="talent"
                 talentId={t.id}
-                offerings={offerings}
                 subject={`Question about ${t.name}`}
                 submitLabel="Send question"
               />

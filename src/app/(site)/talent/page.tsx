@@ -11,7 +11,6 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { TalentRoster, type RosterTalent } from "@/components/talent/talent-roster";
 import { TalentIntro } from "@/components/talent/talent-intro";
 import { PLATFORM_KEYS, toChannels } from "@/components/talent/platforms";
-import { toList } from "@/lib/list";
 import { FaqSection } from "@/components/home/faq-section";
 
 export const metadata: Metadata = {
@@ -35,13 +34,8 @@ export default async function TalentPage() {
     languages: t.languages,
     reach: t.reach,
     featured: t.featured,
-    startingPrice: t.startingPrice,
     channels: toChannels(t),
-    engagementRate: t.engagementRate,
-    avgViews: t.avgViews,
-    videoUrl: t.videoUrl,
-    audience: t.audience,
-    offerings: toList(t.offerings).slice(0, 6),
+    live: !!t.statsSyncedAt && !t.statsError,
   }));
   const platformTotals = PLATFORM_KEYS.map((platform) => ({
     platform,
@@ -63,13 +57,14 @@ export default async function TalentPage() {
     <>
       {ring.length >= 3 && (
         <TalentIntro
-          faces={ring.slice(0, 7).map((t) => ({ key: t.slug, src: t.imageUrl, accent: t.accent }))}
+          faces={ring.slice(0, 8).map((t) => ({ key: t.slug, name: t.name, src: t.imageUrl, accent: t.accent }))}
           total={totalReach}
           platforms={platformTotals}
         />
       )}
       <CinematicHero
         id="talent-title"
+        onAir
         eyebrow={h.eyebrow || "Talent roster"}
         title={h.title || "Famous faces for your next big moment."}
         lede={h.lede || "Actors, athletes, musicians and creators, ready for brand promotions, launches, events and collaborations."}
@@ -83,13 +78,13 @@ export default async function TalentPage() {
         }
         visual={{
           kind: "tunnel",
-          items: ring.map((t) => ({ key: t.slug, src: t.imageUrl, accent: t.accent, href: `/talent/${t.slug}` })),
+          items: ring.map((t) => ({ key: t.slug, name: t.name, category: t.category, src: t.imageUrl, accent: t.accent, href: `/talent/${t.slug}` })),
         }}
       >
         <ButtonLink href="#roster" size="lg">
           Browse the roster
         </ButtonLink>
-        <ButtonLink href="/contact" size="lg" variant="secondary" className="border-white/25 bg-white/10 text-white">
+        <ButtonLink href="/contact" size="lg" variant="secondary">
           Not sure who fits? Ask us
         </ButtonLink>
       </CinematicHero>

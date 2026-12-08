@@ -23,7 +23,10 @@ gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
  * on scroll the content drifts up and fades (scrubbed).
  */
 export function Hero() {
-  const { city } = useSettings();
+  const { city, pageHeadings } = useSettings();
+  const h = pageHeadings.home ?? {};
+  const title = h.title || "Creators & celebrities for your brand.";
+  const outro = h.outro || (h.title ? "" : "Software & edits that scale.");
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -84,7 +87,8 @@ export function Hero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
           </span>
-          Talent & creator studio{city && ` · ${city}`}
+          {h.eyebrow || "Talent & creator studio"}
+          {city && ` · ${city}`}
         </p>
 
         <h1
@@ -93,11 +97,18 @@ export function Hero() {
           data-hero-title
           className="max-w-5xl text-[clamp(2.75rem,8vw,7.5rem)] font-semibold leading-[0.92]"
         >
-          Creators & celebrities for your brand. <span className="text-accent">Software & edits that scale.</span>
+          {title}
+          {outro && (
+            <>
+              {" "}
+              <span className="text-accent">{outro}</span>
+            </>
+          )}
         </h1>
 
         <p data-hero-intro data-hero-fade className="mt-8 max-w-2xl text-lg leading-relaxed text-fg-muted sm:text-xl">
-          We connect brands with the right creators, influencers and celebrities for campaigns, launches and events. We also build the software and edit the videos that make those campaigns land.
+          {h.lede ||
+            "We connect brands with the right creators, influencers and celebrities for campaigns, launches and events. We also build the software and edit the videos that make those campaigns land."}
         </p>
 
         <div data-hero-intro data-hero-fade className="mt-10 flex flex-wrap items-center gap-3">

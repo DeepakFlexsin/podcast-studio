@@ -101,16 +101,16 @@ export function EditingHero({ videos, eyebrow, title, lede }: { videos: VideoIte
   );
 
   return (
-    <section ref={root} aria-labelledby="editing-title" className="relative h-[190vh] bg-black text-white motion-reduce:h-auto md:h-[230vh]">
+    <section ref={root} aria-labelledby="editing-title" className="relative h-[190vh] bg-bg text-fg transition-colors duration-500 motion-reduce:h-auto md:h-[230vh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden motion-reduce:relative">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_60%,rgb(255_90_54/0.22),transparent_70%)]" />
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_60%,rgb(255_90_54/0.16),transparent_70%)] dark:bg-[radial-gradient(60%_50%_at_50%_60%,rgb(255_90_54/0.22),transparent_70%)]" />
         {use3D ? (
           <VideoRingScene items={ringItems} controls={controls} onSelect={(i) => open(ringItems, i)} />
         ) : (
           <PosterWall items={ringItems} />
         )}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black via-black/70 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black via-black/60 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-bg via-bg/70 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-bg via-bg/60 to-transparent" />
 
         {/* Flex column: headline and buttons can never overlap on short phones. */}
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between px-5 pb-8 pt-24 sm:px-8 sm:pb-12 sm:pt-32">
@@ -122,7 +122,7 @@ export function EditingHero({ videos, eyebrow, title, lede }: { videos: VideoIte
               id="editing-title"
               data-hero-intro
               data-eh-title
-              className="mt-4 max-w-5xl font-display text-[clamp(2.3rem,7vw,7rem)] font-semibold leading-[0.92] tracking-tight [perspective:600px] [text-shadow:0_4px_40px_rgb(0_0_0/0.7)]"
+              className="mt-4 max-w-5xl font-display text-[clamp(2.3rem,7vw,7rem)] font-semibold leading-[0.92] tracking-tight [perspective:600px] [text-shadow:0_2px_30px_rgb(247_245_242/0.9)] dark:[text-shadow:0_4px_40px_rgb(0_0_0/0.7)]"
             >
               {title || "Edits people can\u2019t scroll past."}
             </h1>
@@ -130,17 +130,17 @@ export function EditingHero({ videos, eyebrow, title, lede }: { videos: VideoIte
 
           <div className="pointer-events-auto mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-5 md:flex-row md:items-end md:gap-6">
             <div data-hero-intro data-eh-fade className="max-w-md">
-              <p className="text-base text-white/75 sm:text-lg">{lede || "Reels, YouTube, ads, podcast clips and motion graphics, cut for retention."}</p>
+              <p className="text-base text-fg-muted sm:text-lg">{lede || "Reels, YouTube, ads, podcast clips and motion graphics, cut for retention."}</p>
               <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-6 sm:gap-3 max-sm:[&_a]:h-12 max-sm:[&_a]:px-5 max-sm:[&_a]:text-sm">
                 <ButtonLink href="#edits" size="lg">
                   Watch our edits
                 </ButtonLink>
-                <ButtonLink href="/contact" size="lg" variant="secondary" className="border-white/25 bg-white/10 text-white">
+                <ButtonLink href="/contact" size="lg" variant="secondary">
                   Send us your footage
                 </ButtonLink>
               </div>
             </div>
-            <p data-hero-intro data-eh-fade className="hidden items-center gap-3 text-sm text-white/60 sm:flex">
+            <p data-hero-intro data-eh-fade className="hidden items-center gap-3 text-sm text-fg-muted sm:flex">
               {use3D && (
                 <span className="hidden items-center gap-2 md:inline-flex">
                   <Hand className="h-4 w-4" aria-hidden /> Drag to spin · click to play
@@ -155,7 +155,7 @@ export function EditingHero({ videos, eyebrow, title, lede }: { videos: VideoIte
 
         <p
           data-eh-outro
-          className="invisible pointer-events-none absolute inset-x-0 top-[12%] px-5 text-center font-display [text-shadow:0_4px_40px_rgb(0_0_0/0.8)] text-[clamp(2rem,6vw,5.5rem)] font-semibold leading-none motion-reduce:hidden"
+          className="invisible pointer-events-none absolute inset-x-0 top-[12%] px-5 text-center font-display [text-shadow:0_2px_30px_rgb(247_245_242/0.9)] dark:[text-shadow:0_4px_40px_rgb(0_0_0/0.8)] text-[clamp(2rem,6vw,5.5rem)] font-semibold leading-none motion-reduce:hidden"
         >
           Every frame <span className="text-accent">on purpose.</span>
         </p>

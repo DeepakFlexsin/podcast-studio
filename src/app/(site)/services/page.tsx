@@ -75,7 +75,7 @@ export default async function ServicesPage() {
               {categoryLabels[cat]}
             </ButtonLink>
           ) : (
-            <ButtonLink key={cat} href={`#${cat}`} size="lg" variant="secondary" className="border-white/25 bg-white/10 text-white">
+            <ButtonLink key={cat} href={`#${cat}`} size="lg" variant="secondary">
               {categoryLabels[cat]}
             </ButtonLink>
           ),

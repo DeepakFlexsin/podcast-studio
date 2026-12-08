@@ -9,6 +9,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import "./three-console";
+import { useSceneTheme } from "./scene-theme";
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
@@ -52,7 +53,7 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-function WaveField({ accent, base }: { accent: string; base: string }) {
+function WaveField({ accent, base, blending }: { accent: string; base: string; blending: THREE.Blending }) {
   const material = useRef<THREE.ShaderMaterial>(null);
   const pointer = useRef(new THREE.Vector2(0, 0));
   const { gl } = useThree();
@@ -105,13 +106,14 @@ function WaveField({ accent, base }: { accent: string; base: string }) {
         fragmentShader={fragmentShader}
         transparent
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
+        blending={blending}
       />
     </points>
   );
 }
 
 export default function SoundWaveScene({ active, accent, base }: { active: boolean; accent: string; base: string }) {
+  const theme = useSceneTheme();
   return (
     <Canvas
       // Stop rendering entirely when the hero is off-screen.
@@ -123,7 +125,7 @@ export default function SoundWaveScene({ active, accent, base }: { active: boole
       eventPrefix="client"
       aria-hidden
     >
-      <WaveField accent={accent} base={base} />
+      <WaveField accent={accent} base={base} blending={theme.blending} />
     </Canvas>
   );
 }

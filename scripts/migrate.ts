@@ -2,6 +2,7 @@
  * Idempotent migration: adds the pageHeadings column to Setting if it doesn't exist.
  * Run with: tsx scripts/migrate.ts
  */
+import "dotenv/config";
 import { Pool } from "pg";
 
 const pool = new Pool({

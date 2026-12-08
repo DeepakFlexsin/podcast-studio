@@ -4,6 +4,7 @@ import { IntroCurtain } from "@/components/motion/intro-curtain";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { WhatsappButton } from "@/components/layout/whatsapp-button";
+import { BackToTop } from "@/components/layout/back-to-top";
 import { SettingsProvider } from "@/components/providers/settings-provider";
 import { getSettings } from "@/lib/settings";
 import { AdsenseScript } from "@/components/ads/adsense";
@@ -23,10 +24,11 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <SmoothScroll />
       <CustomCursor />
       <Navbar />
-      <main id="main" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
       <Footer />
+      <BackToTop />
       <WhatsappButton />
       <AdsenseScript />
     </SettingsProvider>

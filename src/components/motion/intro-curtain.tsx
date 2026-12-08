@@ -55,9 +55,9 @@ export function IntroCurtain() {
   );
 
   return (
-    <div ref={root} aria-hidden className="intro-overlay pointer-events-none fixed inset-0 z-[150] text-white">
-      <div data-ic-top className="absolute inset-x-0 top-0 h-1/2 bg-[#0a0a0c]" />
-      <div data-ic-bottom className="absolute inset-x-0 bottom-0 h-1/2 bg-[#0a0a0c]" />
+    <div ref={root} aria-hidden className="intro-overlay pointer-events-none fixed inset-0 z-[150] text-fg">
+      <div data-ic-top className="absolute inset-x-0 top-0 h-1/2 bg-bg" />
+      <div data-ic-bottom className="absolute inset-x-0 bottom-0 h-1/2 bg-bg" />
       <div data-ic-line className="absolute inset-x-0 top-1/2 h-px bg-accent/70" />
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <p data-ic-name className="font-display text-[clamp(2.5rem,9vw,8rem)] font-semibold leading-none tracking-tight [perspective:600px]">
@@ -65,12 +65,12 @@ export function IntroCurtain() {
         </p>
       </div>
       <div data-ic-meta className="absolute inset-x-6 bottom-8 flex items-end justify-between sm:inset-x-10">
-        <span className="text-xs uppercase tracking-[0.25em] text-white/50">Talent · Editing · Software</span>
+        <span className="text-xs uppercase tracking-[0.25em] text-fg-muted">Talent · Editing · Software</span>
         <span data-ic-num className="font-display text-6xl font-semibold tabular-nums text-accent sm:text-8xl">
           000
         </span>
       </div>
-      <div className="absolute inset-x-0 bottom-0 h-1 bg-white/10">
+      <div className="absolute inset-x-0 bottom-0 h-1 bg-fg/10">
         <div data-ic-bar className="h-full origin-left scale-x-0 bg-accent" />
       </div>
     </div>

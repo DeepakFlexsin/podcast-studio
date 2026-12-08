@@ -69,7 +69,7 @@ export default async function WorkPage() {
         <ButtonLink href="#all-work" size="lg">
           See all projects
         </ButtonLink>
-        <ButtonLink href="/contact" size="lg" variant="secondary" className="border-white/25 bg-white/10 text-white">
+        <ButtonLink href="/contact" size="lg" variant="secondary">
           Start a project
         </ButtonLink>
       </CinematicHero>
@@ -102,14 +102,14 @@ export default async function WorkPage() {
           <p className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-[1] sm:text-6xl">
             Every project starts with a brief and ends with numbers.
           </p>
-          <p className="mt-5 max-w-xl text-lg text-white/75">
+          <p className="mt-5 max-w-xl text-lg text-fg-muted">
             We plan around the outcome you care about, ship in tight loops and report what actually moved.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/contact" size="lg">
               Tell us your goal
             </ButtonLink>
-            <ButtonLink href="/services" size="lg" variant="secondary" className="border-white/25 bg-white/10 text-white">
+            <ButtonLink href="/services" size="lg" variant="secondary">
               Explore services
             </ButtonLink>
           </div>

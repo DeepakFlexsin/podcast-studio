@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, CircleAlert, Loader2, MailCheck, Send, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, CircleAlert, Loader2, MailCheck, Send, X } from "lucide-react";
 import { saveSettings, sendTestEmailAction } from "@/app/actions/admin";
 import type { PageHeadings, SiteSettings } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
-import { AdminForm, Section, TextAreaField, TextField } from "./admin-form";
+import { AdminForm, Section, TextAreaField, TextField, useFieldError } from "./admin-form";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const split = (v: string) => Array.from(new Set(v.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean)));
@@ -62,7 +62,7 @@ export function SettingsForm({
 }
 
 const PAGE_COPY_PAGES: { key: keyof PageHeadings; label: string; placeholders: { eyebrow: string; title: string; lede: string; outro: string } }[] = [
-  { key: "home", label: "Home", placeholders: { eyebrow: "Welcome", title: "Your headline here", lede: "A short intro sentence.", outro: "Your closing line." } },
+  { key: "home", label: "Home", placeholders: { eyebrow: "Talent & creator studio", title: "Creators & celebrities for your brand.", lede: "We connect brands with the right creators…", outro: "Software & edits that scale." } },
   { key: "talent", label: "Talent", placeholders: { eyebrow: "Talent roster", title: "Famous faces for your next big moment.", lede: "Actors, athletes, musicians and creators.", outro: "Their audience." } },
   { key: "work", label: "Work", placeholders: { eyebrow: "Selected work", title: "Campaigns people talked about.", lede: "From celebrity-led launches to apps.", outro: "Results, not slides." } },
   { key: "services", label: "Services", placeholders: { eyebrow: "Services", title: "Fame. Edits. Code.", lede: "Three crafts under one roof.", outro: "One team." } },
@@ -71,8 +71,13 @@ const PAGE_COPY_PAGES: { key: keyof PageHeadings; label: string; placeholders: {
   { key: "blog", label: "Blog", placeholders: { eyebrow: "The journal", title: "Ideas that travel.", lede: "Playbooks on influencer marketing and video.", outro: "" } },
 ];
 
+const MAX_LEN = { eyebrow: 80, title: 200, lede: 400, outro: 200 } as const;
+const FIELD_LABEL = { eyebrow: "Eyebrow", title: "Headline", lede: "Sub-line", outro: "Outro" } as const;
+
 function PageCopySection({ headings }: { headings: PageHeadings }) {
   const [data, setData] = useState<PageHeadings>(headings);
+  const [open, setOpen] = useState<keyof PageHeadings | null>(null);
+  const error = useFieldError("pageHeadings");
   const set = (page: keyof PageHeadings, field: string, val: string) =>
     setData((prev) => ({ ...prev, [page]: { ...prev[page], [field]: val } }));
 
@@ -82,36 +87,65 @@ function PageCopySection({ headings }: { headings: PageHeadings }) {
       <h2 className="font-sans text-lg font-semibold tracking-normal">Page copy</h2>
       <p className="mt-1 text-sm text-fg-muted">Hero eyebrow, headline, sub-line and outro for each public page. Leave blank to keep the default text.</p>
       <input type="hidden" name="pageHeadings" value={JSON.stringify(data)} />
-      <div className="mt-6 space-y-8">
-        {PAGE_COPY_PAGES.map(({ key, label, placeholders }) => (
-          <div key={key}>
-            <p className="mb-3 text-sm font-semibold text-fg">{label}</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {(["eyebrow", "title", "lede", "outro"] as const).map((field) => (
-                <div key={field} className={field === "lede" ? "sm:col-span-2" : ""}>
-                  <label className="mb-1.5 block text-xs font-medium capitalize text-fg-muted">{field}</label>
-                  {field === "lede" ? (
-                    <textarea
-                      rows={2}
-                      value={data[key]?.[field] ?? ""}
-                      onChange={(e) => set(key, field, e.target.value)}
-                      placeholder={placeholders[field]}
-                      className="w-full resize-none rounded-2xl border border-border bg-bg px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15"
-                    />
-                  ) : (
-                    <input
-                      type="text"
-                      value={data[key]?.[field] ?? ""}
-                      onChange={(e) => set(key, field, e.target.value)}
-                      placeholder={placeholders[field]}
-                      className="w-full rounded-2xl border border-border bg-bg px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15"
-                    />
-                  )}
+      {error && (
+        <p role="alert" className="mt-3 text-sm font-medium text-red-500">
+          {error}
+        </p>
+      )}
+      <div className="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border">
+        {PAGE_COPY_PAGES.map(({ key, label, placeholders }) => {
+          const isOpen = open === key;
+          const filled = Object.values(data[key] ?? {}).filter(Boolean).length;
+          return (
+            <div key={key}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? null : key)}
+                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-fg/[0.03]"
+              >
+                <span className="text-sm font-semibold">{label}</span>
+                <span className="flex items-center gap-3 text-xs text-fg-muted">
+                  {filled ? `${filled} custom` : "Default text"}
+                  <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", isOpen && "rotate-180")} aria-hidden />
+                </span>
+              </button>
+              <div className={cn("grid transition-[grid-template-rows] duration-300 ease-out", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                <div className="overflow-hidden">
+                  <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
+                    {(["eyebrow", "title", "lede", "outro"] as const).map((field) => {
+                      const id = `ph-${key}-${field}`;
+                      const value = data[key]?.[field] ?? "";
+                      const common = {
+                        id,
+                        value,
+                        maxLength: MAX_LEN[field],
+                        tabIndex: isOpen ? undefined : -1,
+                        placeholder: placeholders[field],
+                        onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key, field, e.target.value),
+                      };
+                      return (
+                        <div key={field} className={field === "lede" ? "sm:col-span-2" : ""}>
+                          <label htmlFor={id} className="mb-1.5 flex justify-between text-xs font-medium text-fg-muted">
+                            {FIELD_LABEL[field]}
+                            <span className="tabular-nums opacity-60">
+                              {value.length}/{MAX_LEN[field]}
+                            </span>
+                          </label>
+                          {field === "lede" ? (
+                            <textarea rows={2} {...common} className="w-full resize-none rounded-2xl border border-border bg-bg px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15" />
+                          ) : (
+                            <input type="text" {...common} className="w-full rounded-2xl border border-border bg-bg px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15" />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </fieldset>
   );
