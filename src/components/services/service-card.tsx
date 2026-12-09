@@ -13,10 +13,11 @@ export type ServiceCardData = {
 };
 
 /** Service card with an accent fill that sweeps up from the bottom on hover. */
-export function ServiceCard({ s }: { s: ServiceCardData }) {
+export function ServiceCard({ s, href }: { s: ServiceCardData; href: string }) {
   return (
     <Link
-      href={`/services/${s.slug}`}
+      href={href}
+      aria-label={`${s.title}: get a quote`}
       className="group relative flex h-full flex-col justify-between gap-10 overflow-hidden rounded-[var(--radius-card)] border border-border bg-bg-elevated p-7 transition-[border-color,transform] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-accent/50"
     >
       <span

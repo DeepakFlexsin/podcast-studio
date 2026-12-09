@@ -17,7 +17,7 @@ export type WorkCardData = {
 /** Simple image card (used in related-work rows and the home page). */
 export function WorkCard({ w }: { w: WorkCardData }) {
   return (
-    <Link href={`/work/${w.slug}`} className="group block">
+    <Link href={`/development/${w.slug}`} className="group block">
       <div className="relative aspect-[16/11] overflow-hidden rounded-[var(--radius-card)] border border-border">
         <MediaImage
           src={w.coverUrl}

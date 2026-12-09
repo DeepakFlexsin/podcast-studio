@@ -60,7 +60,7 @@ export function StackedShowcase({ works }: { works: Featured[] }) {
             className="relative h-full origin-top overflow-hidden rounded-[2rem] border border-border will-change-transform"
             style={{ background: `linear-gradient(140deg, ${w.accent}33, transparent 45%), var(--bg-elevated)` }}
           >
-            <Link href={`/work/${w.slug}`} className="group grid h-full lg:grid-cols-2">
+            <Link href={`/development/${w.slug}`} className="group grid h-full lg:grid-cols-2">
               <div className="relative z-10 flex flex-col justify-between p-7 sm:p-10 lg:p-14">
                 <div className="flex items-center gap-3 text-sm text-fg-muted">
                   <span className="font-mono">{String(i + 1).padStart(2, "0")}</span>

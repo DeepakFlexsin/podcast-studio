@@ -68,7 +68,7 @@ export function TwoPillars({ talent, editing, software }: { talent: ServiceCardD
                   {talent.slice(0, 4).map((s) => (
                     <li key={s.slug}>
                       <Link
-                        href={`/services/${s.slug}`}
+                        href="/talent"
                         className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border px-3.5 text-sm transition-colors hover:border-accent/50 hover:text-accent"
                       >
                         <ServiceIcon name={s.icon} className="h-4 w-4 text-accent" />
@@ -97,7 +97,7 @@ export function TwoPillars({ talent, editing, software }: { talent: ServiceCardD
             eyebrow="Software development"
             title="Websites and apps, built to scale."
             body="Web apps, mobile apps and e-commerce stores, with a fixed quote and a clear timeline."
-            href="/services#software"
+            href="/development"
             cta="See software services"
             items={software}
             delay={0.1}
@@ -158,7 +158,7 @@ function SideCard({
             {items.slice(0, 3).map((s) => (
               <li key={s.slug}>
                 <Link
-                  href={`/services/${s.slug}`}
+                  href={href}
                   className="inline-flex min-h-9 items-center rounded-full border border-border px-3 text-sm text-fg-muted transition-colors hover:border-accent/50 hover:text-fg"
                 >
                   {s.title}

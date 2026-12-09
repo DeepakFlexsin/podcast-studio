@@ -17,19 +17,19 @@ export async function generateStaticParams() {
   return slugParams("work");
 }
 
-export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/development/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const w = await getWorkBySlug(slug);
   if (!w) return { title: "Project not found" };
   return {
     title: `${w.title}: Case Study`,
     description: w.summary,
-    alternates: { canonical: `/work/${w.slug}` },
+    alternates: { canonical: `/development/${w.slug}` },
     openGraph: { images: w.coverUrl ? [w.coverUrl] : undefined },
   };
 }
 
-export default async function WorkDetailPage({ params }: PageProps<"/work/[slug]">) {
+export default async function WorkDetailPage({ params }: PageProps<"/development/[slug]">) {
   const { slug } = await params;
   const w = await getWorkBySlug(slug);
   if (!w) notFound();
@@ -48,22 +48,22 @@ export default async function WorkDetailPage({ params }: PageProps<"/work/[slug]
 
   return (
     <article>
-      <header className="relative pt-36 pb-14 sm:pt-44">
+      <header className="relative overflow-x-clip pt-36 pb-14 sm:pt-44">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60vh] opacity-50"
           style={{ background: `radial-gradient(50% 60% at 50% 0%, ${w.accent}55, transparent 70%)` }}
         />
         <Container>
-          <Link href="/work" className="mb-10 inline-flex items-center gap-2 text-sm text-fg-muted hover:text-fg">
-            <ArrowLeft className="h-4 w-4" aria-hidden /> All work
+          <Link href="/development#builds" className="mb-10 inline-flex items-center gap-2 text-sm text-fg-muted hover:text-fg">
+            <ArrowLeft className="h-4 w-4" aria-hidden /> All projects
           </Link>
           <Reveal>
             <p className="text-sm font-medium" style={{ color: w.accent }}>
               {w.client}
             </p>
           </Reveal>
-          <SplitHeading as="h1" onLoad wrapperClassName="max-w-5xl" className="mt-4 text-[clamp(2.75rem,7vw,6.5rem)] font-semibold leading-[0.95]">
+          <SplitHeading as="h1" onLoad wrapperClassName="max-w-5xl" className="mt-4 break-words text-[clamp(2.25rem,7vw,6.5rem)] font-semibold leading-[0.95]">
             {w.title}
           </SplitHeading>
           <Reveal delay={0.1}>
@@ -97,16 +97,16 @@ export default async function WorkDetailPage({ params }: PageProps<"/work/[slug]
 
       <CoverExpand src={w.coverUrl} alt={w.title} label={w.client} accent={w.accent} />
 
-      <Container className="py-24">
+      <Container className="py-16 sm:py-24">
         <Reveal>
-          <p className="max-w-4xl text-2xl leading-snug sm:text-4xl">{w.summary}</p>
+          <p className="max-w-4xl text-xl leading-snug sm:text-4xl">{w.summary}</p>
         </Reveal>
 
         {metrics.length > 0 && (
           <dl className="mt-20 grid gap-4 sm:grid-cols-3">
             {metrics.map((m, i) => (
               <Reveal key={m.label} delay={i * 0.08} className="rounded-[var(--radius-card)] border border-border bg-bg-elevated p-8">
-                <dd className="font-display text-5xl font-semibold sm:text-6xl" style={{ color: w.accent }}>
+                <dd className="font-display text-4xl font-semibold sm:text-6xl" style={{ color: w.accent }}>
                   {m.value}
                 </dd>
                 <dt className="mt-3 text-fg-muted">{m.label}</dt>
@@ -125,7 +125,7 @@ export default async function WorkDetailPage({ params }: PageProps<"/work/[slug]
                 </div>
               </Reveal>
               <Reveal delay={0.08} className="lg:col-span-8">
-                <div className="space-y-4 text-xl leading-relaxed text-fg-muted">
+                <div className="space-y-4 text-lg leading-relaxed text-fg-muted sm:text-xl">
                   {s.body.split(/\n{2,}/).map((p, j) => (
                     <p key={j}>{p}</p>
                   ))}
@@ -174,7 +174,7 @@ export default async function WorkDetailPage({ params }: PageProps<"/work/[slug]
       </Container>
 
       {next && next.slug !== w.slug && (
-        <Link href={`/work/${next.slug}`} className="group relative block overflow-hidden border-t border-border">
+        <Link href={`/development/${next.slug}`} className="group relative block overflow-hidden border-t border-border">
           <div className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-40">
             <MediaImage src={next.coverUrl} alt="" label={next.client} accent={next.accent} sizes="100vw" className="absolute inset-0" />
           </div>

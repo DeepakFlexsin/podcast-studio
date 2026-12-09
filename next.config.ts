@@ -10,6 +10,19 @@ process.emit = function (event: string, ...args: unknown[]) {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // The separate Services and Work pages were merged into /development, /editing and /talent.
+  // Old links (search results, shared URLs) go to the right new page.
+  async redirects() {
+    const to = (dest: string, slugs: string[]) => slugs.map((s) => ({ source: `/services/${s}`, destination: dest, permanent: true }));
+    return [
+      ...to("/talent", ["celebrity-brand-promotions", "celebrity-appearances-events", "influencer-campaigns"]),
+      ...to("/editing", ["reels-shorts-editing", "youtube-video-editing", "ad-films-brand-videos"]),
+      { source: "/services/:slug", destination: "/development", permanent: true },
+      { source: "/services", destination: "/development", permanent: true },
+      { source: "/work/:slug", destination: "/development/:slug", permanent: true },
+      { source: "/work", destination: "/development#builds", permanent: true },
+    ];
+  },
   images: {
     // Admins can paste image URLs from any HTTPS host (talent photos, project shots).
     remotePatterns: [{ protocol: "https", hostname: "**" }],

@@ -146,7 +146,7 @@ export default async function EditingPage() {
             <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {editingServices.map((s, i) => (
                 <Reveal as="li" key={s.id} delay={(i % 3) * 0.06}>
-                  <ServiceCard s={s} />
+                  <ServiceCard s={s} href="/contact" />
                 </Reveal>
               ))}
             </ul>

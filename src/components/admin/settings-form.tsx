@@ -64,9 +64,8 @@ export function SettingsForm({
 const PAGE_COPY_PAGES: { key: keyof PageHeadings; label: string; placeholders: { eyebrow: string; title: string; lede: string; outro: string } }[] = [
   { key: "home", label: "Home", placeholders: { eyebrow: "Talent & creator studio", title: "Creators & celebrities for your brand.", lede: "We connect brands with the right creators…", outro: "Software & edits that scale." } },
   { key: "talent", label: "Talent", placeholders: { eyebrow: "Talent roster", title: "Famous faces for your next big moment.", lede: "Actors, athletes, musicians and creators.", outro: "Their audience." } },
-  { key: "work", label: "Work", placeholders: { eyebrow: "Selected work", title: "Campaigns people talked about.", lede: "From celebrity-led launches to apps.", outro: "Results, not slides." } },
-  { key: "services", label: "Services", placeholders: { eyebrow: "Services", title: "Fame. Edits. Code.", lede: "Three crafts under one roof.", outro: "One team." } },
   { key: "editing", label: "Editing", placeholders: { eyebrow: "Video editing", title: "Edits that hit.", lede: "Reels, YouTube, ads and motion graphics.", outro: "" } },
+  { key: "development", label: "Development", placeholders: { eyebrow: "Software development · Taking new projects", title: "We build the app. You grow the business.", lede: "Websites, web apps, mobile apps and AI tools.", outro: "" } },
   { key: "contact", label: "Contact", placeholders: { eyebrow: "Contact", title: "Let's make something people remember.", lede: "We'll come back with a plan within 24 hours.", outro: "We're listening." } },
   { key: "blog", label: "Blog", placeholders: { eyebrow: "The journal", title: "Ideas that travel.", lede: "Playbooks on influencer marketing and video.", outro: "" } },
 ];

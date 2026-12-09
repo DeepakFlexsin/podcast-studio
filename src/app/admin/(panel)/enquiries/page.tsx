@@ -73,9 +73,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
                         Talent booking: {e.talent.name}
                       </Link>
                     ) : e.service ? (
-                      <Link href={`/services/${e.service.slug}`} target="_blank">
-                        Service: {e.service.title}
-                      </Link>
+                      <span>Service: {e.service.title}</span>
                     ) : (
                       "General enquiry"
                     )}
