@@ -15,7 +15,9 @@ import {
 } from "@/lib/client-auth";
 import { getNotifyEmails, getSettings } from "@/lib/settings";
 import { mailConfigured, parseEmails, sendBookingClientEmail, sendBookingTeamEmail } from "@/lib/mail";
-import { bookingSchema, fieldErrors, registerSchema, signInSchema, type FormState } from "@/lib/validation";
+import { bookingSchema, fieldErrors, registerSchema, signInSchema, todayIST, type FormState } from "@/lib/validation";
+import { findClash } from "@/lib/bookings";
+import { fmtTimeRange, nowMinutesIST, toMinutes } from "@/lib/booking-slots";
 
 async function ipKey(prefix: string) {
   const h = await headers();
@@ -81,6 +83,19 @@ export async function createBooking(_prev: FormState, formData: FormData): Promi
     select: { id: true, name: true },
   });
   if (!talent) return { ok: false, message: "This profile isn't available for booking right now." };
+
+  if (data.eventDate.toISOString().slice(0, 10) === todayIST() && toMinutes(data.startTime) <= nowMinutesIST()) {
+    return { ok: false, message: "That time has already passed.", errors: { startTime: ["Pick a time later today"] } };
+  }
+  const clash = await findClash(talent.id, data.eventDate, data.startTime, data.endTime);
+  if (clash) {
+    const when = fmtTimeRange(clash.startTime, clash.endTime) ?? "the whole day";
+    return {
+      ok: false,
+      message: `${talent.name} is already booked on this date (${when}). Please pick another time.`,
+      errors: { startTime: ["This time is already booked"] },
+    };
+  }
 
   const booking = await db.booking.create({
     data: { ...data, clientId: client.id, talentId: talent.id, talentName: talent.name },

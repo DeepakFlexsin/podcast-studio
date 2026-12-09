@@ -1,5 +1,5 @@
 /**
- * Idempotent migration: adds the pageHeadings column to Setting if it doesn't exist.
+ * Idempotent migration: adds columns that newer code needs (Setting.pageHeadings, Booking start/end time).
  * Run with: tsx scripts/migrate.ts
  */
 import "dotenv/config";
@@ -19,6 +19,10 @@ async function run() {
       ADD COLUMN IF NOT EXISTS "pageHeadings" TEXT NOT NULL DEFAULT '{}'
     `);
     console.log("✓ migrate: pageHeadings column ready");
+    await client.query(`ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "startTime" TEXT`);
+    await client.query(`ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "endTime" TEXT`);
+    await client.query(`CREATE INDEX IF NOT EXISTS "Booking_talentId_eventDate_idx" ON "Booking"("talentId", "eventDate")`);
+    console.log("✓ migrate: booking time columns ready");
   } finally {
     client.release();
     await pool.end();

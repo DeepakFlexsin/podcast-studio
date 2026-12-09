@@ -1,6 +1,8 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { findClash } from "@/lib/bookings";
+import { fmtTimeRange } from "@/lib/booking-slots";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -215,6 +217,18 @@ export async function updateBooking(id: string, _prev: FormState, formData: Form
   const adminNote = String(formData.get("adminNote") ?? "").trim().slice(0, 2000) || null;
   const notify = formData.get("notify") === "on";
   if (!(bookingStatuses as readonly string[]).includes(status)) return { ok: false, message: "Pick a valid status." };
+
+  if (status === "confirmed") {
+    const current = await db.booking.findUnique({ where: { id }, select: { talentId: true, eventDate: true, startTime: true, endTime: true } });
+    if (!current) return { ok: false, message: "This booking no longer exists." };
+    if (current.talentId) {
+      const clash = await findClash(current.talentId, current.eventDate, current.startTime, current.endTime, id);
+      if (clash) {
+        const when = fmtTimeRange(clash.startTime, clash.endTime) ?? "the whole day";
+        return { ok: false, message: `Can't confirm: this creator already has a confirmed booking that day (${when}).` };
+      }
+    }
+  }
 
   const booking = await db.booking.update({ where: { id }, data: { status, adminNote }, include: { client: true } });
   if (!notify) return { ok: true, message: "Saved." };

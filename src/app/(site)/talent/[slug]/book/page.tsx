@@ -7,6 +7,7 @@ import { getTalentBySlug } from "@/lib/data";
 import { requireClient } from "@/lib/client-auth";
 import { compactNumber, toList } from "@/lib/list";
 import { todayIST } from "@/lib/validation";
+import { getBusySlots } from "@/lib/bookings";
 import { Container } from "@/components/ui/container";
 import { MediaImage } from "@/components/shared/media-image";
 import { BookingForm } from "@/components/account/booking-form";
@@ -29,7 +30,7 @@ const steps = [
 
 export default function BookTalentPage({ params }: PageProps<"/talent/[slug]/book">) {
   return (
-    <section className="relative pt-32 pb-24 sm:pt-40">
+    <section className="relative overflow-x-clip pt-32 pb-24 sm:pt-40">
       <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-accent/10 blur-[140px]" />
       <Suspense fallback={<Skeleton />}>
         <BookTalent params={params} />
@@ -42,6 +43,7 @@ async function BookTalent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const [t, client] = await Promise.all([getTalentBySlug(slug), requireClient(`/talent/${slug}/book`)]);
   if (!t) notFound();
+  const busy = await getBusySlots(t.id);
 
   const reach = t.reach ?? 0;
   return (
@@ -50,10 +52,10 @@ async function BookTalent({ params }: { params: Promise<{ slug: string }> }) {
         <ArrowLeft className="h-4 w-4" aria-hidden /> Back to {t.name}
       </Link>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
-        <div>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Booking request</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl font-semibold leading-tight break-words sm:text-5xl">
             Book <span className="text-accent">{t.name}</span>
           </h1>
           <p className="mt-3 text-fg-muted">
@@ -65,6 +67,7 @@ async function BookTalent({ params }: { params: Promise<{ slug: string }> }) {
               offerings={toList(t.offerings)}
               phone={client.phone}
               minDate={todayIST()}
+              busy={busy}
             />
           </div>
         </div>
@@ -119,7 +122,7 @@ async function BookTalent({ params }: { params: Promise<{ slug: string }> }) {
 function Skeleton() {
   return (
     <Container className="max-w-6xl" aria-busy>
-      <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
           <div className="h-4 w-32 animate-pulse rounded bg-fg/10" />
           <div className="h-12 w-2/3 animate-pulse rounded bg-fg/10" />
