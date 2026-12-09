@@ -247,7 +247,7 @@ const pageHeadingSchema = z.object({
   outro: z.string().trim().max(200, "Page copy: outro must be 200 characters or less").optional().default(""),
 });
 const pageHeadingsSchema = z
-  .object(Object.fromEntries(["home", "talent", "work", "services", "editing", "contact", "blog"].map((k) => [k, pageHeadingSchema.optional()])))
+  .object(Object.fromEntries(["home", "talent", "work", "services", "editing", "development", "contact", "blog"].map((k) => [k, pageHeadingSchema.optional()])))
   .strip();
 
 export const settingsSchema = z.object({

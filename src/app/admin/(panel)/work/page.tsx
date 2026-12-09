@@ -25,7 +25,7 @@ export default async function AdminWorkPage() {
           accent: w.accent,
           published: w.published,
           featured: w.featured,
-          publicHref: `/work/${w.slug}`,
+          publicHref: `/development/${w.slug}`,
         }))}
       />
     </>

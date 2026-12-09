@@ -12,6 +12,7 @@ export type PageHeadings = {
   work?: PageHeading;
   services?: PageHeading;
   editing?: PageHeading;
+  development?: PageHeading;
   contact?: PageHeading;
   blog?: PageHeading;
 };

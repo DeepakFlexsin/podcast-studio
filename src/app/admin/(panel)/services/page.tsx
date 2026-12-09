@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { formatINR } from "@/lib/utils";
-import { categoryLabels, type Category } from "@/config/categories";
+import { categoryLabels, serviceHref, type Category } from "@/config/categories";
 import { ItemList } from "@/components/admin/item-list";
 import { PageHeader } from "../page-header";
 
@@ -26,7 +26,7 @@ export default async function AdminServicesPage() {
           accent: "#ff5a36",
           published: s.published,
           featured: s.featured,
-          publicHref: `/services/${s.slug}`,
+          publicHref: serviceHref(s.category),
         }))}
       />
     </>

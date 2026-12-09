@@ -13,11 +13,11 @@ export function FeaturedWork({ works }: { works: (WorkCardData & { metrics: { va
       <Container>
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <Reveal>
-            <SectionHeading eyebrow="Selected work" title={<span id="work-title">Proof, not promises.</span>} />
+            <SectionHeading eyebrow="Software we've built" title={<span id="work-title">Proof, not promises.</span>} />
           </Reveal>
           <Reveal delay={0.1}>
-            <ButtonLink href="/work" variant="secondary">
-              All case studies <ArrowRight className="h-4 w-4" aria-hidden />
+            <ButtonLink href="/development#builds" variant="secondary">
+              All projects <ArrowRight className="h-4 w-4" aria-hidden />
             </ButtonLink>
           </Reveal>
         </div>

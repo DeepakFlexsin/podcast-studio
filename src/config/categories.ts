@@ -7,6 +7,14 @@ export const categoryLabels = {
 
 export type Category = keyof typeof categoryLabels;
 
+/** Where each kind of service lives on the site (there are no separate service pages). */
+export const categoryHref: Record<Category, string> = {
+  talent: "/talent",
+  content: "/editing",
+  software: "/development",
+};
+export const serviceHref = (category: string) => categoryHref[category as Category] ?? "/contact";
+
 /** Suggested talent categories (admin can type any). */
 export const talentCategories = ["Actor", "Influencer", "Athlete", "Musician", "Comedian", "Creator", "Speaker", "Model"];
 

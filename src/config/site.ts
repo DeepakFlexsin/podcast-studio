@@ -16,9 +16,8 @@ export type NavItem = { label: string; href: string; description?: string };
 export const mainNav: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Talent", href: "/talent" },
-  { label: "Services", href: "/services" },
+  { label: "Development", href: "/development" },
   { label: "Editing", href: "/editing" },
-  { label: "Work", href: "/work" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
@@ -28,34 +27,30 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: "Talent & brand",
     items: [
       { label: "Talent roster", href: "/talent" },
-      { label: "Brand promotions", href: "/services/celebrity-brand-promotions" },
-      { label: "Appearances & events", href: "/services/celebrity-appearances-events" },
-      { label: "Influencer campaigns", href: "/services/influencer-campaigns" },
+      { label: "My bookings", href: "/account" },
+      { label: "Get a quote", href: "/contact" },
     ],
   },
   {
     title: "Software",
     items: [
-      { label: "Web applications", href: "/services/custom-web-applications" },
-      { label: "Mobile apps", href: "/services/mobile-app-development" },
-      { label: "Websites & e-commerce", href: "/services/websites-and-ecommerce" },
-      { label: "AI & automation", href: "/services/ai-and-automation" },
+      { label: "Software development", href: "/development" },
+      { label: "Projects we've built", href: "/development#builds" },
+      { label: "How we work", href: "/development#process" },
+      { label: "Get a free estimate", href: "/contact" },
     ],
   },
   {
     title: "Video editing",
     items: [
       { label: "Showreel", href: "/editing" },
-      { label: "Reels & Shorts", href: "/services/reels-shorts-editing" },
-      { label: "YouTube editing", href: "/services/youtube-video-editing" },
-      { label: "Ad films", href: "/services/ad-films-brand-videos" },
+      { label: "All edits", href: "/editing#edits" },
+      { label: "Send your footage", href: "/contact" },
     ],
   },
   {
     title: "Company",
     items: [
-      { label: "Our work", href: "/work" },
-      { label: "All services", href: "/services" },
       { label: "Blog", href: "/blog" },
       { label: "Contact", href: "/contact" },
     ],
