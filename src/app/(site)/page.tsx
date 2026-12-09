@@ -32,7 +32,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero />
+      <Hero hosts={featuredTalent.slice(0, 5).map(({ slug, name, category, imageUrl, accent }) => ({ slug, name, category, imageUrl, accent }))} />
       <Stats />
       <FeaturedTalent
         talent={featuredTalent.map(({ slug, name, category, headline, imageUrl, reach, accent }) => ({
