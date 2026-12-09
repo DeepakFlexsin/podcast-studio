@@ -6,8 +6,8 @@
  */
 
 export const stats = [
-  { to: 250, suffix: "+", label: "Brand campaigns delivered" },
-  { to: 120, suffix: "+", label: "Celebrities & creators in network" },
+  { to: 120, suffix: "+", label: "Podcast hosts in our network" },
+  { to: 250, suffix: "+", label: "Shows & episodes hosted" },
   { to: 80, suffix: "+", label: "Apps & websites shipped" },
   { to: 300, suffix: "M+", label: "Combined audience reach" },
 ];
@@ -16,17 +16,17 @@ export const process = [
   {
     step: "01",
     title: "Brief",
-    body: "A free 20-minute call. We learn your goal, audience, budget and timeline, whether that's a celebrity launch or a new app.",
+    body: "A free 20-minute call. We learn your show, audience, budget and timeline, and the kind of host you need. Software or editing work? Same call.",
   },
   {
     step: "02",
     title: "Match & plan",
-    body: "Talent: a curated shortlist with rates and availability in 48 hours. Software: a scoped plan, design direction and fixed quote.",
+    body: "A curated shortlist of podcast hosts with rates and availability in 48 hours. For software, a scoped plan and fixed quote.",
   },
   {
     step: "03",
     title: "Make it happen",
-    body: "We negotiate contracts, run shoots and events, or design, build and test your product, with updates every week.",
+    body: "We contract your host and run the recordings. If you hired us for more, we build your product or edit your episodes, with updates every week.",
   },
   {
     step: "04",

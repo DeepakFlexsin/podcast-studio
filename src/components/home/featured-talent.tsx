@@ -36,9 +36,9 @@ export function FeaturedTalent({ talent }: { talent: TalentCardData[] }) {
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <Reveal>
             <SectionHeading
-              eyebrow="Featured talent"
-              title={<span id="talent-title">Faces your audience already loves.</span>}
-              lede="A few of the names we work with. Every profile is listed with the talent's permission."
+              eyebrow="Our podcast hosts"
+              title={<span id="talent-title">Hosts your listeners will tune in for.</span>}
+              lede="This is what we do best. Pick a host from our roster and we handle the booking, contract and recording. Every profile is listed with the host's permission."
             />
           </Reveal>
           <Reveal delay={0.1} className="flex items-center gap-4">
@@ -46,7 +46,7 @@ export function FeaturedTalent({ talent }: { talent: TalentCardData[] }) {
               <MoveHorizontal className="h-4 w-4" aria-hidden /> Drag
             </span>
             <ButtonLink href="/talent" variant="secondary">
-              Full roster <ArrowRight className="h-4 w-4" aria-hidden />
+              All podcast hosts <ArrowRight className="h-4 w-4" aria-hidden />
             </ButtonLink>
           </Reveal>
         </div>

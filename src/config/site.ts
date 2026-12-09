@@ -6,7 +6,7 @@ export const siteConfig = {
   // Name, tagline, city, phone, WhatsApp, email, address and socials are edited in /admin/settings.
   name: "Bondiva",
   description:
-    "We connect brands with celebrities, athletes and creators for promotions, events and collaborations, edit videos that stop the scroll, and build web and mobile software that scales.",
+    "We provide podcast hosts (celebrities, creators and experts) for your show. We also build web and mobile software, and edit your episodes, reels and videos.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "en_IN",
 } as const;

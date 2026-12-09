@@ -35,7 +35,7 @@ export function FinalCta() {
     { scope: root },
   );
 
-  const rows = ["Book a star · Launch big · Go viral ·", "Design · Build · Ship · Scale ·"];
+  const rows = ["Find your host · Launch your show ·", "Build · Edit · Ship · Scale ·"];
 
   return (
     <section ref={root} aria-labelledby="final-cta-title" className="relative overflow-hidden py-24 sm:py-32">
@@ -55,15 +55,15 @@ export function FinalCta() {
 
       <Container className="relative mt-16 flex flex-col items-center text-center">
         <h2 id="final-cta-title" className="max-w-3xl text-4xl font-semibold leading-[1.05] sm:text-6xl">
-          Your next big launch <span className="text-accent">starts with one message.</span>
+          Your show&apos;s next host <span className="text-accent">is one message away.</span>
         </h2>
         <p className="mt-5 max-w-xl text-lg text-fg-muted">
-          Tell us what you&apos;re planning. You&apos;ll get a shortlist or a project plan, with prices, within 24 hours.
+          Tell us what you&apos;re planning. You&apos;ll get a shortlist of podcast hosts (or a software or editing plan), with prices, within 24 hours.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Magnetic>
             <ButtonLink href="/talent" size="lg">
-              Book talent <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
+              Book a podcast host <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </ButtonLink>
           </Magnetic>
           <Magnetic>
