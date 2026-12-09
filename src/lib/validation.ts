@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TIME_RE, toMinutes } from "./booking-slots";
 
 const optionalText = z
   .string()
@@ -350,4 +351,11 @@ export const bookingSchema = z.object({
     .refine((v) => !v || /^[+\d][\d\s-]{6,}$/.test(v), "Enter a valid phone number")
     .transform((v) => (v ? v : null)),
   details: z.string().trim().min(10, "A few more details please (10+ characters)").max(3000),
+  startTime: z.string().regex(TIME_RE, "Pick a start time"),
+  endTime: z.string().regex(TIME_RE, "Pick an end time"),
+}).superRefine((v, ctx) => {
+  if (toMinutes(v.endTime) <= toMinutes(v.startTime)) {
+    ctx.addIssue({ code: "custom", path: ["endTime"], message: "End time must be after the start time" });
+  }
+  if (toMinutes(v.startTime) >= 24 * 60) ctx.addIssue({ code: "custom", path: ["startTime"], message: "Pick a start time" });
 });

@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
 import { siteConfig } from "@/config/site";
+import { fmtTimeRange } from "@/lib/booking-slots";
 
 /*
  * Outgoing email over SMTP. Defaults to Gmail with an App Password:
@@ -147,6 +148,8 @@ export type BookingMail = {
   talentName: string;
   service: string;
   eventDate: Date;
+  startTime?: string | null;
+  endTime?: string | null;
   city: string;
   phone: string | null;
   details: string;
@@ -177,6 +180,7 @@ export async function sendBookingTeamEmail(b: BookingMail, c: ClientMail, to: st
     ["Talent", b.talentName],
     ["Needs", b.service],
     ["Date", fmtDate(b.eventDate)],
+    ["Time", fmtTimeRange(b.startTime, b.endTime)],
     ["City", b.city],
     ["Client", c.name],
     ["Email", c.email],
@@ -223,6 +227,7 @@ export async function sendBookingClientEmail(b: BookingMail, c: ClientMail, bran
     ["Talent", b.talentName],
     ["Needs", b.service],
     ["Date", fmtDate(b.eventDate)],
+    ["Time", fmtTimeRange(b.startTime, b.endTime)],
     ["City", b.city],
     ["Status", b.status[0].toUpperCase() + b.status.slice(1)],
   ];
@@ -234,7 +239,7 @@ export async function sendBookingClientEmail(b: BookingMail, c: ClientMail, bran
     to: { name: c.name, address: c.email },
     ...(replyTo ? { replyTo } : {}),
     subject: `${copy.subject}: ${b.talentName}`,
-    text: [`Hi ${c.name.split(" ")[0]},`, "", copy.line, "", ...rows.map(([k, v]) => `${k}: ${v}`), b.adminNote ? `\n${b.adminNote}` : "", "", `${siteConfig.url}/account`].join("\n"),
+    text: [`Hi ${c.name.split(" ")[0]},`, "", copy.line, "", ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), b.adminNote ? `\n${b.adminNote}` : "", "", `${siteConfig.url}/account`].join("\n"),
     html: layout(
       brand,
       copy.title,

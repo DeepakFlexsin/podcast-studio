@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { bookingStatuses } from "@/lib/validation";
 import { statusStyle, type BookingStatus } from "@/lib/booking-status";
 import { cn } from "@/lib/utils";
+import { fmtTimeRange } from "@/lib/booking-slots";
 import { PageHeader } from "../page-header";
 import { BookingUpdateForm } from "./booking-update-form";
 
@@ -83,6 +84,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
                     <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                       <span className="inline-flex items-center gap-1.5">
                         <CalendarDays className="h-4 w-4 text-accent" aria-hidden /> {fmtDate(b.eventDate)}
+                        {fmtTimeRange(b.startTime, b.endTime) && <span className="font-medium">· {fmtTimeRange(b.startTime, b.endTime)}</span>}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <MapPin className="h-4 w-4 text-accent" aria-hidden /> {b.city}

@@ -261,6 +261,9 @@ model Booking {
   /// What they want, e.g. "Brand promotion"
   service     String
   eventDate   DateTime
+  /// "HH:MM" (24h, India time), 30-minute steps
+  startTime   String?
+  endTime     String?
   city        String
   phone       String?
   details     String
@@ -274,4 +277,5 @@ model Booking {
 
   @@index([clientId, createdAt])
   @@index([status, createdAt])
+  @@index([talentId, eventDate])
 }

@@ -63,6 +63,8 @@
     color: var(--fg);
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
+    /* Wide decorative glows must never cause sideways scroll / empty space on the right. */
+    overflow-x: clip;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);

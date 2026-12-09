@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { requireClient } from "@/lib/client-auth";
 import { statusStyle, type BookingStatus } from "@/lib/booking-status";
 import { cn } from "@/lib/utils";
+import { fmtTimeRange } from "@/lib/booking-slots";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { MediaImage } from "@/components/shared/media-image";
@@ -21,7 +22,7 @@ const fmtDate = (d: Date) => d.toLocaleDateString("en-IN", { day: "numeric", mon
 
 export default function AccountPage({ searchParams }: PageProps<"/account">) {
   return (
-    <section className="relative pt-32 pb-24 sm:pt-40">
+    <section className="relative overflow-x-clip pt-32 pb-24 sm:pt-40">
       <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-accent/10 blur-[140px]" />
       <Container className="max-w-5xl">
         <Suspense fallback={<Skeleton />}>
@@ -65,7 +66,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/account">
           <div>
             <p className="font-semibold">Request sent for {just.talentName}!</p>
             <p className="mt-1 text-sm text-fg-muted">
-              We&apos;ve emailed you a copy. We&apos;ll confirm availability for {fmtDate(just.eventDate)} within 24 hours.
+              We&apos;ve emailed you a copy. We&apos;ll confirm availability for {fmtDate(just.eventDate)}{just.startTime && just.endTime ? `, ${fmtTimeRange(just.startTime, just.endTime)}` : ""} within 24 hours.
             </p>
           </div>
         </div>
@@ -133,6 +134,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/account">
                     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-fg-muted">
                       <span className="inline-flex items-center gap-1.5">
                         <CalendarDays className="h-4 w-4" aria-hidden /> {fmtDate(b.eventDate)}
+                        {fmtTimeRange(b.startTime, b.endTime) && <span>· {fmtTimeRange(b.startTime, b.endTime)}</span>}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <MapPin className="h-4 w-4" aria-hidden /> {b.city}
